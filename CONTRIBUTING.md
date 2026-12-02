@@ -35,6 +35,16 @@ py -3.12 -m venv .venv
 The first run downloads the Whisper model to `%USERPROFILE%\.cache\huggingface`.
 User settings live in `%LOCALAPPDATA%\Ditar\config.json`.
 
+## Running tests
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+.venv\Scripts\python.exe -m pytest
+```
+
+The formatter tests (`tests/test_transcrever_format.py`) need no GPU, model,
+or audio — they use fake segments. CI runs the same suite on every PR.
+
 ## Project map
 
 | File | What it does |
