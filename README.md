@@ -66,10 +66,11 @@ Transcrever "C:\audio\inbox"             # a whole folder
 Transcrever -r .\folder-with-subfolders  # include subfolders
 Transcrever --skip-existing .\batch      # skip files already transcribed
 Transcrever --language en .\talk.mp3     # language code, or 'auto' to detect (default: pt)
+Transcrever --output-dir .\out .\batch   # write .srt and .md under PATH
 ```
 
 Output goes next to each audio file: `<name>.srt` (subtitles) and `<name>.md` (paragraphs split
-on pauses). Any format ffmpeg can read works (`.ogg`, `.mp3`, `.m4a`, `.wav`, `.opus`, `.flac`, …).
+on pauses). Any format ffmpeg can read works (`.ogg`, `.mp3`, `.m4a`, `.wav`, `.opus`, `.flac`, …). With `--output-dir PATH`, `.srt` and `.md` are written under `PATH` (mirroring subfolders with `-r`, and `--skip-existing` checks the output dir).
 
 ## Automatic updates
 

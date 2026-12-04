@@ -53,10 +53,11 @@ Transcrever .\reuniao.m4a               # um arquivo
 Transcrever "C:\audios\caixa-de-entrada" # uma pasta inteira
 Transcrever -r .\pasta-com-subpastas     # incluir subpastas
 Transcrever --skip-existing .\lote        # pular o que já foi transcrito
+Transcrever --output-dir .\saida .\lote  # gravar .srt e .md em PATH
 ```
 
 Saída no mesmo diretório de cada áudio: `<nome>.srt` (legendas) e `<nome>.md` (parágrafos por turno).
-Formatos: qualquer um que o ffmpeg leia (`.ogg`, `.mp3`, `.m4a`, `.wav`, `.opus`, `.flac`, …).
+Formatos: qualquer um que o ffmpeg leia (`.ogg`, `.mp3`, `.m4a`, `.wav`, `.opus`, `.flac`, …). Com `--output-dir PATH`, os arquivos `.srt` e `.md` são gravados em `PATH` (espelhando subpastas com `-r`, e `--skip-existing` verifica o diretório de saída).
 
 ## Atualizações automáticas
 
