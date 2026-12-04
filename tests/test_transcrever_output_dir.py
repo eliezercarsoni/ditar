@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from transcrever import check_output_collisions, main, resolve_output_paths
+from transcrever import check_output_collisions, find_input_roots, main, resolve_output_paths
 
 
 def test_resolve_output_paths_default_next_to_audio(tmp_path: Path) -> None:
@@ -62,7 +62,17 @@ def test_skip_existing_checks_output_dir(tmp_path: Path, monkeypatch) -> None:
 
 def test_output_collision_detected(tmp_path: Path) -> None:
     a = tmp_path / "dir1" / "aula.mp3"
-b = tmp_path / "dir2" / "aula.mp3"
-out_dir = tmp_path / "out"
+    b = tmp_path / "dir2" / "aula.mp3"
+    out_dir = tmp_path / "out"
     with pytest.raises(ValueError):
         check_output_collisions([(a, None), (b, None)], out_dir)
+
+
+def test_find_input_roots_multiple_dirs(tmp_path: Path) -> None:
+    d1, d2 = tmp_path / "a", tmp_path / "b"
+    (d1 / "sub").mkdir(parents=True)
+    d2.mkdir()
+    f1, f2 = d1 / "sub" / "x.mp3", d2 / "x.mp3"
+    single = tmp_path / "y.mp3"
+    roots = find_input_roots([d1, d2, single], [f1, f2, single])
+    assert roots == {f1: d1.resolve(), f2: d2.resolve(), single: None}
