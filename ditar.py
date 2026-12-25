@@ -432,12 +432,16 @@ def load_model(model_name: str, device: str, compute_type: str) -> WhisperModel:
     )
     t0 = time.time()
     try:
-        model = WhisperModel(model_name, device=device, compute_type=compute_type)
+        model = WhisperModel(
+            firstrun.cached_path(model_name) or model_name, device=device, compute_type=compute_type
+        )
     except Exception as e:
         msg = str(e).lower()
         if device == "cuda" and ("cuda" in msg or "cublas" in msg or "cudnn" in msg):
             print(f"[ditar] erro CUDA ({e}); caindo para CPU/medium.", file=sys.stderr)
-            model = WhisperModel("medium", device="cpu", compute_type="int8")
+            model = WhisperModel(
+                firstrun.cached_path("medium") or "medium", device="cpu", compute_type="int8"
+            )
         else:
             raise
     print(f"[ditar] modelo carregado em {time.time() - t0:.1f}s")

@@ -69,6 +69,8 @@ _add_cuda_dlls_to_path()
 
 from faster_whisper import WhisperModel  # noqa: E402
 
+import firstrun  # noqa: E402
+
 
 def hard_exit(code: int = 0) -> None:
     """Encerra apos o trabalho pulando o cleanup do interpretador (flush antes).
@@ -175,7 +177,9 @@ def gather_audio_files(paths: list[Path], recursive: bool) -> list[Path]:
 def load_model(model_name: str, device: str, compute_type: str) -> WhisperModel:
     print(f"[transcrever] carregando modelo: {model_name} | device: {device} | compute_type: {compute_type}")
     t0 = time.time()
-    model = WhisperModel(model_name, device=device, compute_type=compute_type)
+    model = WhisperModel(
+        firstrun.cached_path(model_name) or model_name, device=device, compute_type=compute_type
+    )
     print(f"[transcrever] modelo carregado em {time.time() - t0:.1f}s")
     return model
 

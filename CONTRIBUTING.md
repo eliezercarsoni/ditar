@@ -33,6 +33,7 @@ py -3.12 -m venv .venv
 ```
 
 The first run downloads the Whisper model to `%USERPROFILE%\.cache\huggingface`.
+Once cached, it loads from disk only; to pick up a newer model revision, delete its folder there.
 User settings live in `%LOCALAPPDATA%\Ditar\config.json`.
 
 ## Running tests

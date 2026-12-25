@@ -15,18 +15,43 @@ Ver governance/_specs/R1-tem-exe/spec.md (AC-5) e tasks.md (task 8).
 
 from __future__ import annotations
 
+import os
 import threading
+from pathlib import Path
 
 
-def is_cached(model_name: str) -> bool:
-    """True se o modelo ja esta no cache local (sem tocar a rede)."""
+def cached_path(model_name: str) -> str | None:
+    """Pasta local do modelo, sem tocar a rede; None se faltar no cache ou estiver incompleto.
+
+    Carregar por esta pasta (e nao pelo nome) evita a consulta ao Hugging Face, que nao tem
+    limite de tempo: com a rede muda, o app nunca terminava de abrir.
+    """
+    if os.path.isdir(model_name):
+        return model_name
     try:
         from faster_whisper import download_model
 
-        download_model(model_name, local_files_only=True)
-        return True
+        path = Path(download_model(model_name, local_files_only=True))
     except Exception:
+        return None
+    return str(path) if _is_complete(path) else None
+
+
+def _is_complete(path: Path) -> bool:
+    """O modo local devolve a pasta mesmo que o download tenha sido interrompido; confere aqui."""
+    required = ["config.json", "model.bin", "tokenizer.json"]
+    if (path / "vocabulary.json").is_file():
+        # Quem publica vocabulary.json (large-v3, turbo, distil) tambem publica este arquivo; sem
+        # ele o modelo carrega com o numero errado de mels e so falha ao transcrever.
+        required.append("preprocessor_config.json")
+    elif not (path / "vocabulary.txt").is_file():
         return False
+    return all((path / name).is_file() for name in required)
+
+
+def is_cached(model_name: str) -> bool:
+    """True se o modelo ja esta completo no disco (sem tocar a rede)."""
+    return cached_path(model_name) is not None
 
 
 def ensure_model(model_name: str) -> None:
