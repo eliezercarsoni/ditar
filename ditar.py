@@ -542,8 +542,8 @@ def _show_already_open(mode: str, hotkey: str) -> None:
     from onboarding import how_to_dictate
 
     text = "O Ditar já está aberto.\n\n" + how_to_dictate(mode, hotkey)
-    icon_info, foreground = 0x40, 0x10000
-    ctypes.windll.user32.MessageBoxW(None, text, "Ditar", icon_info | foreground)
+    icon_info, foreground, topmost = 0x40, 0x10000, 0x40000
+    ctypes.windll.user32.MessageBoxW(None, text, "Ditar", icon_info | foreground | topmost)
 
 
 def main() -> None:
