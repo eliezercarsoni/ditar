@@ -535,6 +535,17 @@ def _acquire_single_instance() -> bool:
         return True  # na duvida, deixa rodar
 
 
+def _show_already_open(mode: str, hotkey: str) -> None:
+    """Avisa que o app ja roda na bandeja; sem isso, clicar no icone de novo parece nao fazer nada."""
+    import ctypes
+
+    from onboarding import how_to_dictate
+
+    text = "O Ditar já está aberto.\n\n" + how_to_dictate(mode, hotkey)
+    icon_info, foreground = 0x40, 0x10000
+    ctypes.windll.user32.MessageBoxW(None, text, "Ditar", icon_info | foreground)
+
+
 def main() -> None:
     _setup_frozen_logging()
     args = parse_args()
@@ -570,6 +581,7 @@ def main() -> None:
     # Uma instancia so do daemon (evita dois competindo pelo mesmo atalho). --check passa direto.
     if not args.check and not _acquire_single_instance():
         print("[ditar] ja esta aberto (outra instancia em execucao). Saindo.")
+        _show_already_open((cfg.get("mode") or "toggle").lower(), cfg.get("hotkey") or args.hotkey)
         return
 
     # modelo/idioma: arg explicito sobrepoe; senao vem do config (janela de Configuracoes).
