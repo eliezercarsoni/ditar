@@ -412,7 +412,8 @@ class Ditador:
         menu = pystray.Menu(
             pystray.MenuItem("Ligar/Desligar gravacao", lambda: self.toggle()),
             pystray.MenuItem("Ler texto copiado / parar leitura",
-                             lambda: self.leitor and self.leitor.alternar(da_selecao=False)),
+                             lambda: self.leitor and self.leitor.alternar(da_selecao=False),
+                             visible=self.leitor is not None),  # o `falar` nao vai na release (ADR-0006)
             pystray.MenuItem("Configuracoes...", lambda: self._spawn_self(["--settings"])),
             pystray.MenuItem("Historico", lambda: self._spawn_self(["--history"])),
             pystray.MenuItem("Verificar atualizacoes", lambda: self._spawn_self(["--check-update"])),
