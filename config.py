@@ -23,6 +23,7 @@ DEFAULTS: dict = {
     "sound": True,               # som suave ao gravar/parar
     "model": variant.MODEL,      # modelo faster-whisper (troca exige reiniciar o Ditar)
     "language": "pt",            # "pt" | "en" | "auto" (auto = detectar; aplica ao vivo)
+    "ui_language": "auto",       # idioma da interface: "auto" (= o do Windows) | "pt" | "en" (ver i18n.py)
     "live_text": True,           # mostra o texto no HUD durante a fala (so com GPU; aplica ao vivo)
     "save_audio": False,         # guarda o audio de cada ditado, so nesta maquina (aplica ao vivo)
     "audio_limit_mb": 500,       # espaco p/ os audios (~4h30 de fala); passou, apaga os mais antigos

@@ -47,8 +47,7 @@ datas += collect_data_files("faster_whisper")      # assets/silero_vad_v6.onnx
 datas += collect_data_files("sounddevice")
 
 hiddenimports = ["pystray._win32", "config", "settings", "firstrun", "hud", "live", "version", "updater", "db", "history", "onboarding",
-                 "audio_store", "plataforma", "plataforma.base", "plataforma.windows",
-                 "variant", "build_variant"]
+                 "variant", "build_variant", "plataforma", "plataforma.base", "plataforma.windows", "i18n", "audio_store"]
 
 # `falar` (texto -> voz, Kokoro) fica FORA da release ate revisar a licenca: o espeak-ng
 # (fonemas, via espeakng-loader/phonemizer) e GPL-3 e o Ditar e MIT. ditar.py tolera a ausencia.
