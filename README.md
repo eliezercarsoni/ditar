@@ -14,16 +14,26 @@ subscription — your audio **never leaves your computer**.
 
 ## Install (Windows)
 
-From the [latest release](https://github.com/eliezercarsoni/ditar/releases/latest), download
-**`Ditar-Setup-<version>.exe`** (the full installer, ~1 GB) and run it. It installs
-**per user, with no admin prompt**, into `%LocalAppData%\Ditar`, and adds Start Menu and
-Desktop shortcuts.
+From the [latest release](https://github.com/eliezercarsoni/ditar/releases/latest), download the
+installer that matches your PC and run it:
+
+| Your PC | Installer | Size | Default model |
+|---|---|---|---|
+| **No NVIDIA GPU**, or not sure | `Ditar-Setup-CPU-<version>.exe` | under 200 MB (target) | `small` (~500 MB, downloaded on first launch) |
+| **NVIDIA GPU** | `Ditar-Setup-<version>.exe` | ~1 GB (bundles the CUDA libraries) | `large-v3-turbo` (~1.5 GB, downloaded on first launch) |
+
+If a release has no `Ditar-Setup-CPU` file yet, use the full installer: it also works without a GPU.
+
+Both install **per user, with no admin prompt**, into `%LocalAppData%\Ditar`, and add Start Menu
+and Desktop shortcuts. The CPU build has the same features except live text, which needs the GPU;
+you can pick a larger, more accurate (and slower) model in *Settings*.
+
+> **Switching builds:** close Ditar and run the other installer. It replaces the previous one and
+> keeps your settings and history, **including the model you had selected**, so review it in
+> *Settings*: `small` is the light choice for CPU, `large-v3-turbo` for an NVIDIA GPU.
 
 > The `delta-*.zip` files in a release are incremental updates applied by the app itself
 > (see *Automatic updates*) — they **cannot** be used for a fresh install.
-
-> An NVIDIA GPU is used automatically (CUDA libraries are bundled). Without one, Ditar falls
-> back to CPU. On first launch the speech model (~1.5 GB) is downloaded once, with a progress bar.
 
 > **Windows SmartScreen warning.** The installer is **not code-signed yet**, so Windows shows
 > *"Windows protected your PC"*. To continue: **More info → Run anyway**. Free open-source
@@ -79,11 +89,11 @@ on pauses). Any format ffmpeg can read works (`.ogg`, `.mp3`, `.m4a`, `.wav`, `.
 The app checks the [releases page](https://github.com/eliezercarsoni/ditar/releases) and lets you
 know when a new version is out (tray menu → *Check for updates*). Updates are **deltas**: only
 the files that changed are downloaded (a few MB, not the whole package); Ditar closes, updates
-and restarts on its own.
+and restarts on its own. The CPU and the full build each follow their own updates.
 
 ## Performance
 
-On an RTX 3050 6 GB: **~16× faster than real time** (1 h of audio in ~4 min). Default model
+With the full build on an RTX 3050 6 GB: **~16× faster than real time** (1 h of audio in ~4 min). Default model
 `large-v3-turbo` (CUDA, `int8_float16`), quality on par with Whisper large-v3.
 
 ## Troubleshooting
@@ -99,7 +109,10 @@ On an RTX 3050 6 GB: **~16× faster than real time** (1 h of audio in ~4 min). D
 
 Stack: Python 3.12 + faster-whisper/CTranslate2 (CUDA through the `nvidia-*` wheels),
 `sounddevice`, `keyboard`, `pystray`, Tk. Packaged with **PyInstaller** (`build/ditar.spec`) and
-**Inno Setup** (`build/installer.iss`); delta updates via `build/make_delta.py`.
+**Inno Setup** (`build/installer.iss`); delta updates via `build/make_delta.py`. The *Release
+build* workflow (`.github/workflows/release.yml`) builds both installers on GitHub Actions; for
+the CPU build locally, use `pyinstaller build\ditar.spec … -- --variant cpu` and
+`ISCC.exe /DCPU build\installer.iss`.
 
 ```powershell
 py -3.12 -m venv .venv
