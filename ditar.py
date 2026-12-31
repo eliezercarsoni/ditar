@@ -80,6 +80,19 @@ def _soft_cue(start: bool, enabled: bool) -> None:
     threading.Thread(target=_play, daemon=True).start()
 
 
+def _open_mic(device: int | None, frames: list[np.ndarray]) -> sd.InputStream:
+    """Liga o microfone; os blocos de audio vao para `frames`."""
+    stream = sd.InputStream(
+        samplerate=SAMPLE_RATE,
+        channels=1,
+        dtype="float32",
+        device=device,
+        callback=lambda indata, *_: frames.append(indata.copy()),  # thread do PortAudio
+    )
+    stream.start()
+    return stream
+
+
 def _foreground_app() -> str:
     """Titulo da janela em foco (onde o texto sera colado) — p/ rotular o historico."""
     try:
@@ -196,7 +209,9 @@ class Ditador:
         self.model_name = model_name
 
         self._lock = threading.Lock()
-        self._state = "idle"            # idle | recording | transcribing
+        self._state = "idle"            # idle | starting | recording | transcribing
+        self._start_token: object | None = None  # identifica a abertura do mic em andamento
+        self._mic_lock = threading.Lock()  # o PortAudio nao aceita duas aberturas ao mesmo tempo
         self._frames: list[np.ndarray] = []
         self._stream: sd.InputStream | None = None
         self._live: live.LivePreview | None = None
@@ -204,14 +219,22 @@ class Ditador:
         self.leitor = None              # falar.Leitor (ler selecao), atribuido no main()
 
     # -- captura do microfone ----------------------------------------------
-    def _on_audio(self, indata, frames, time_info, status) -> None:
-        # roda na thread do PortAudio; so acumula os blocos
-        if status:
-            # overflow/underflow ocasional nao e fatal para ditado curto
-            pass
-        self._frames.append(indata.copy())
+    def _begin_recording(self) -> None:
+        """Chamado com o _lock, em "idle". So dispara: com o microfone dormindo o Windows leva
+        alguns segundos para acorda-lo, e segurar a thread do teclado perderia os atalhos."""
+        self._state = "starting"
+        self._start_token = token = object()
+        self._refresh_tray()
+        threading.Thread(target=self._open_and_record, args=(token,), daemon=True).start()
 
-    def _start_recording(self) -> None:
+    def _cancel_start(self) -> None:
+        """Chamado com o _lock, em "starting": a thread que esta abrindo o mic desiste dele."""
+        self._state = "idle"
+        self._start_token = None
+        print("[ditar] cancelado antes de o microfone ligar.")
+        self._refresh_tray()
+
+    def _open_and_record(self, token: object) -> None:
         # rele a config a cada gravacao p/ refletir mudancas da janela de Configuracoes
         try:
             cfg = config.load()
@@ -222,22 +245,43 @@ class Ditador:
             live_text = bool(cfg.get("live_text", True))
         except Exception:
             live_text = False
-        self._frames = []
-        self._stream = sd.InputStream(
-            samplerate=SAMPLE_RATE,
-            channels=1,
-            dtype="float32",
-            device=self.mic_device,
-            callback=self._on_audio,
-        )
-        self._stream.start()
-        if self._hud is not None:
-            self._hud.set_text("")
-            # so com GPU: em CPU a previa seria mais lenta que a fala e atrasaria o texto final
-            if live_text and self.model.model.device == "cuda":
-                self._live = live.LivePreview(
-                    self.model, self._frames, self.language, self._hud.set_text)
-                self._live.start()
+        frames: list[np.ndarray] = []
+        with self._mic_lock:
+            if self._start_token is not token:
+                return
+            try:
+                stream = _open_mic(self.mic_device, frames)
+            except Exception as e:
+                print(f"[ditar] nao consegui ligar o microfone: {e}", file=sys.stderr)
+                with self._lock:
+                    if self._start_token is token:
+                        self._state = "idle"
+                        self._start_token = None
+                        self._refresh_tray()
+                return
+            with self._lock:
+                wanted = self._start_token is token
+                if wanted:
+                    self._start_token = None
+                    self._state = "recording"
+                    self._stream, self._frames = stream, frames
+                    self._start_live(live_text)
+                    self._refresh_tray()
+            if not wanted:
+                stream.close()
+                return
+        _soft_cue(True, self.sound)
+        print("[ditar] gravando...")
+
+    def _start_live(self, enabled: bool) -> None:
+        if self._hud is None:
+            return
+        self._hud.set_text("")
+        # so com GPU: em CPU a previa seria mais lenta que a fala e atrasaria o texto final
+        if enabled and self.model.model.device == "cuda":
+            self._live = live.LivePreview(
+                self.model, self._frames, self.language, self._hud.set_text)
+            self._live.start()
 
     def _stop_recording(self) -> np.ndarray:
         if self._live is not None:
@@ -308,11 +352,10 @@ class Ditador:
         with self._lock:
             state = self._state
             if state == "idle":
-                self._state = "recording"
-                self._start_recording()
-                _soft_cue(True, self.sound)
-                print("[ditar] gravando... (aperte o atalho de novo para parar)")
-                self._refresh_tray()
+                self._begin_recording()
+                return
+            if state == "starting":
+                self._cancel_start()
                 return
             if state == "recording":
                 self._state = "transcribing"
@@ -348,6 +391,7 @@ class Ditador:
     def _tray_title(self) -> str:
         return {
             "idle": "Ditar: pronto",
+            "starting": "Ditar: ligando o microfone...",
             "recording": "Ditar: GRAVANDO",
             "transcribing": "Ditar: transcrevendo...",
         }.get(self._state, "Ditar")
@@ -373,11 +417,7 @@ class Ditador:
         started = False
         with self._lock:
             if self._state == "idle":
-                self._state = "recording"
-                self._start_recording()
-                _soft_cue(True, self.sound)
-                print("[ditar] gravando (segure e fale)...")
-                self._refresh_tray()
+                self._begin_recording()
                 started = True
         if started:
             threading.Thread(target=self._hold_monitor, daemon=True).start()
@@ -397,6 +437,9 @@ class Ditador:
 
     def _hold_release(self) -> None:
         with self._lock:
+            if self._state == "starting":
+                self._cancel_start()
+                return
             if self._state != "recording":
                 return
             self._state = "transcribing"

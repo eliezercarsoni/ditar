@@ -17,6 +17,7 @@ from collections.abc import Callable
 from ctypes import wintypes
 
 LABELS = {  # estado -> (cor da bolinha, rotulo)
+    "starting": ("#8e8e93", "Preparando…"),  # o microfone ainda esta ligando
     "recording": ("#e23b3b", "Ouvindo…"),
     "transcribing": ("#e6a028", "Escrevendo…"),
     "speaking": ("#3b82e2", "Lendo…"),  # comando falar (ler selecao)
@@ -124,7 +125,7 @@ class HUD:
                         root.withdraw()
                         drawn["key"] = None
                 else:
-                    if st == "speaking":
+                    if st in ("starting", "speaking"):
                         text = ""
                     if drawn["key"] != (st, text):
                         draw(*LABELS[st], last_lines(text, TEXT_W, font.measure))
