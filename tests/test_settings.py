@@ -1,3 +1,5 @@
+import sys
+import time
 import tkinter as tk
 from tkinter import ttk
 
@@ -14,13 +16,31 @@ def _widgets(pai):
         yield from _widgets(filho)
 
 
+@pytest.fixture(scope="module")
+def raiz():
+    """Um interpretador Tcl so para todos os testes.
+
+    No runner Windows do GitHub, criar um por teste falha de vez em quando ("Can't find a usable
+    init.tcl"), mesmo com o arquivo no lugar; por isso tambem ha novas tentativas.
+    """
+    for tentativa in range(5):
+        try:
+            root = tk.Tk()
+            break
+        except tk.TclError as e:
+            if "display" in str(e) and sys.platform != "win32":
+                pytest.skip("sem tela para abrir o Tk")
+            if tentativa == 4:
+                raise
+            time.sleep(1)
+    root.withdraw()
+    yield root
+    root.destroy()
+
+
 @pytest.fixture
-def abrir(tmp_path, monkeypatch):
+def abrir(raiz, tmp_path, monkeypatch):
     """Abre a janela de verdade, entrega os widgets a `acao` no lugar do mainloop e fecha."""
-    try:
-        tk.Tk().destroy()
-    except tk.TclError:
-        pytest.skip("sem tela para abrir o Tk")
     monkeypatch.setattr(config, "CONFIG_DIR", tmp_path)
     monkeypatch.setattr(config, "CONFIG_PATH", tmp_path / "config.json")
     monkeypatch.setattr(settings, "_input_devices", lambda: [(1, "Mic A"), (7, "Mic B")])
@@ -32,7 +52,8 @@ def abrir(tmp_path, monkeypatch):
             finally:
                 root.destroy()
 
-        monkeypatch.setattr(tk.Tk, "mainloop", mainloop)
+        monkeypatch.setattr(tk.Toplevel, "mainloop", mainloop)
+        monkeypatch.setattr(tk, "Tk", lambda: tk.Toplevel(raiz))
         i18n.set_language(idioma)
         settings.open_settings()
 
