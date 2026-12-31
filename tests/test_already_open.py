@@ -9,7 +9,7 @@ def test_segundo_clique_avisa_e_nao_carrega_o_modelo(monkeypatch):
     avisos = []
     monkeypatch.setattr(sys, "argv", ["ditar"])
     monkeypatch.setattr(ditar.config, "load", lambda: {"mode": "hold", "hotkey": "ctrl+shift+f9"})
-    monkeypatch.setattr(ditar, "_acquire_single_instance", lambda: False)
+    monkeypatch.setattr(ditar.sistema, "acquire_single_instance", lambda: False)
     monkeypatch.setattr(ditar, "_show_already_open", lambda *a: avisos.append(a))
     monkeypatch.setattr(ditar, "load_model", lambda *a: pytest.fail("nao devia carregar o modelo"))
     ditar.main()

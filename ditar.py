@@ -23,11 +23,9 @@ Para sair: menu do icone na bandeja -> Sair, ou Ctrl+C no console.
 from __future__ import annotations
 
 import argparse
-import ctypes
 import sys
 import threading
 import time
-from ctypes import wintypes
 from pathlib import Path
 
 # Reusa a injecao das DLLs do cuBLAS/cuDNN/nvrtc do transcrever.py (importar o
@@ -44,6 +42,7 @@ import version  # noqa: E402   (versao do app, p/ auto-update)
 import updater  # noqa: E402   (auto-update via GitHub Releases — ADR-0003/0004)
 import db  # noqa: E402         (historico de ditados em SQLite)
 import audio_store  # noqa: E402  (audio dos ditados, opcional, com limite de espaco)
+import plataforma  # noqa: E402 (atalho, injecao, app em foco e instancia unica de cada SO)
 try:  # caminho inverso: le texto em voz alta (Kokoro em CPU). Fora do build da release.
     import falar  # noqa: E402
 except ImportError:
@@ -51,10 +50,10 @@ except ImportError:
 
 import numpy as np  # noqa: E402
 import sounddevice as sd  # noqa: E402
-import keyboard  # noqa: E402
-import pyperclip  # noqa: E402
 from faster_whisper import WhisperModel  # noqa: E402
 
+
+sistema = plataforma.load()
 
 SAMPLE_RATE = 16_000  # faster-whisper espera 16 kHz mono float32 em [-1, 1]
 
@@ -97,100 +96,7 @@ def _open_mic(device: int | None, frames: list[np.ndarray]) -> sd.InputStream:
 
 def _foreground_app() -> str:
     """Titulo da janela em foco (onde o texto sera colado) — p/ rotular o historico."""
-    try:
-        import ctypes
-
-        u = ctypes.windll.user32
-        hwnd = u.GetForegroundWindow()
-        n = u.GetWindowTextLengthW(hwnd)
-        buf = ctypes.create_unicode_buffer(n + 1)
-        u.GetWindowTextW(hwnd, buf, n + 1)
-        return buf.value or ""
-    except Exception:
-        return ""
-
-
-# ---------------------------------------------------------------------------
-# Injecao de texto no app em foco — escada de robustez (US-5.1):
-#   1) clipboard + Ctrl+V  -> instantaneo e perfeito p/ acentos PT
-#   2) SendInput Unicode   -> digita os caracteres direto, sem depender do clipboard
-#      (cobre o caso comum de "clipboard ocupado por outro app", que antes sumia)
-# UI Automation (3o degrau do plano) fica adiada: exigiria dependencia nova
-# (comtypes/uiautomation) e nao vence o UIPI de apps em admin — ver STATE.md.
-# ---------------------------------------------------------------------------
-_ULONG_PTR = ctypes.c_size_t  # ULONG_PTR (pointer-sized); bundle e x64-only
-
-
-class _MOUSEINPUT(ctypes.Structure):
-    _fields_ = [("dx", wintypes.LONG), ("dy", wintypes.LONG),
-                ("mouseData", wintypes.DWORD), ("dwFlags", wintypes.DWORD),
-                ("time", wintypes.DWORD), ("dwExtraInfo", _ULONG_PTR)]
-
-
-class _KEYBDINPUT(ctypes.Structure):
-    _fields_ = [("wVk", wintypes.WORD), ("wScan", wintypes.WORD),
-                ("dwFlags", wintypes.DWORD), ("time", wintypes.DWORD),
-                ("dwExtraInfo", _ULONG_PTR)]
-
-
-class _HARDWAREINPUT(ctypes.Structure):
-    _fields_ = [("uMsg", wintypes.DWORD), ("wParamL", wintypes.WORD),
-                ("wParamH", wintypes.WORD)]
-
-
-class _INPUTUNION(ctypes.Union):
-    _fields_ = [("mi", _MOUSEINPUT), ("ki", _KEYBDINPUT), ("hi", _HARDWAREINPUT)]
-
-
-class _INPUT(ctypes.Structure):
-    # Union completa (mi/ki/hi) p/ o sizeof bater com o INPUT do Win32 (40 bytes x64);
-    # passar cbSize errado faz o SendInput recusar sem erro visivel.
-    _fields_ = [("type", wintypes.DWORD), ("u", _INPUTUNION)]
-
-
-_INPUT_KEYBOARD = 1
-_KEYEVENTF_KEYUP = 0x0002
-_KEYEVENTF_UNICODE = 0x0004
-
-
-def _inject_clipboard(text: str) -> None:
-    """Cola via clipboard + Ctrl+V e restaura o clipboard anterior. Propaga excecao se o
-    clipboard estiver indisponivel (travado por outro app) p/ a escada cair p/ SendInput."""
-    try:
-        saved = pyperclip.paste()
-    except Exception:
-        saved = ""
-    try:
-        pyperclip.copy(text)          # levanta se o clipboard estiver travado -> escala
-        time.sleep(0.05)
-        keyboard.send("ctrl+v")
-        time.sleep(0.20)              # da tempo do app processar antes de restaurar
-    finally:
-        try:
-            pyperclip.copy(saved)
-        except Exception:
-            pass
-
-
-def _inject_sendinput(text: str) -> None:
-    """Digita o texto no app em foco via SendInput com KEYEVENTF_UNICODE — um par
-    down/up por unidade UTF-16, sem depender de layout de teclado nem do clipboard."""
-    user32 = ctypes.WinDLL("user32", use_last_error=True)
-    units = text.encode("utf-16-le")
-    events = []
-    for i in range(0, len(units), 2):
-        code = units[i] | (units[i + 1] << 8)
-        for flags in (_KEYEVENTF_UNICODE, _KEYEVENTF_UNICODE | _KEYEVENTF_KEYUP):
-            ev = _INPUT(type=_INPUT_KEYBOARD)
-            ev.u.ki = _KEYBDINPUT(wVk=0, wScan=code, dwFlags=flags, time=0, dwExtraInfo=0)
-            events.append(ev)
-    if not events:
-        return
-    n = len(events)
-    arr = (_INPUT * n)(*events)
-    sent = user32.SendInput(n, ctypes.byref(arr), ctypes.sizeof(_INPUT))
-    if sent != n:
-        raise ctypes.WinError(ctypes.get_last_error())
+    return sistema.foreground_app()
 
 
 # ---------------------------------------------------------------------------
@@ -311,21 +217,7 @@ class Ditador:
 
     @staticmethod
     def _inject(text: str) -> None:
-        """Insere o texto no app em foco. Escada de robustez (US-5.1): tenta colar via
-        clipboard+Ctrl+V (rapido, acentos perfeitos); se o clipboard falhar (ocupado/
-        indisponivel), cai para SendInput Unicode (digita os caracteres direto)."""
-        if not text:
-            return
-        try:
-            _inject_clipboard(text)
-        except Exception as e:  # clipboard travado por outro app, backend ausente, etc.
-            print(f"[ditar] clipboard indisponivel ({e}); caindo p/ SendInput",
-                  file=sys.stderr)
-            try:
-                _inject_sendinput(text)
-            except Exception as e2:
-                print(f"[ditar] falha ao injetar texto (clipboard e SendInput): {e2}",
-                      file=sys.stderr)
+        sistema.inject_text(text)
 
     def _do_transcribe(self, audio: np.ndarray) -> None:
         try:
@@ -431,7 +323,7 @@ class Ditador:
         MAX_S = 60.0  # failsafe: nao grava pra sempre se o "soltar" se perder
         while time.time() - t0 < MAX_S:
             try:
-                if not all(keyboard.is_pressed(k) for k in keys):
+                if not all(sistema.is_pressed(k) for k in keys):
                     break
             except Exception:
                 break
@@ -575,25 +467,6 @@ def _print_mics() -> None:
     print("\nDefina com: Ditar --mic <N>   (ou pelo menu Configuracoes da bandeja)")
 
 
-def _acquire_single_instance() -> bool:
-    """True se somos a unica instancia do daemon; False se ja existe outra rodando.
-
-    Usa um mutex nomeado do Windows (liberado automaticamente quando o processo morre).
-    Evita dois daemons competindo pelo mesmo atalho global.
-    """
-    try:
-        import ctypes
-        from ctypes import wintypes
-
-        k = ctypes.WinDLL("kernel32", use_last_error=True)
-        k.CreateMutexW.restype = wintypes.HANDLE
-        k.CreateMutexW.argtypes = [wintypes.LPVOID, wintypes.BOOL, wintypes.LPCWSTR]
-        k.CreateMutexW(None, False, "DitarVoiceDaemonSingleton")  # handle vaza de proposito (vive ate sair)
-        return ctypes.get_last_error() != 183  # 183 = ERROR_ALREADY_EXISTS
-    except Exception:
-        return True  # na duvida, deixa rodar
-
-
 def _show_already_open(mode: str, hotkey: str) -> None:
     """Avisa que o app ja roda na bandeja; sem isso, clicar no icone de novo parece nao fazer nada."""
     import ctypes
@@ -638,7 +511,7 @@ def main() -> None:
     cfg = config.load()
 
     # Uma instancia so do daemon (evita dois competindo pelo mesmo atalho). --check passa direto.
-    if not args.check and not _acquire_single_instance():
+    if not args.check and not sistema.acquire_single_instance():
         print("[ditar] ja esta aberto (outra instancia em execucao). Saindo.")
         _show_already_open((cfg.get("mode") or "toggle").lower(), cfg.get("hotkey") or args.hotkey)
         return
@@ -689,18 +562,15 @@ def main() -> None:
 
     def _apply_activation(hk: str, md: str, tts_hk: str) -> str:
         """(Re)registra os atalhos (ditado conforme o modo + leitura). Pode ser chamado ao vivo."""
-        try:
-            keyboard.unhook_all_hotkeys()
-        except Exception:
-            pass  # keyboard 0.13.5 levanta AttributeError se nada foi registrado ainda
+        sistema.remove_hotkeys()
         ditador.hotkey = hk
         if leitor is not None:
-            # trigger_on_release: o Ctrl+C da copia so sai depois de soltar Ctrl+Alt
-            keyboard.add_hotkey(tts_hk, leitor.alternar, trigger_on_release=True)
+            # on_release: o Ctrl+C da copia so sai depois de soltar Ctrl+Alt
+            sistema.add_hotkey(tts_hk, leitor.alternar, on_release=True)
         if md == "hold":
-            keyboard.add_hotkey(hk, ditador.hold_press, trigger_on_release=False)
+            sistema.add_hotkey(hk, ditador.hold_press)
             return "SEGURAR p/ falar"
-        keyboard.add_hotkey(hk, ditador.toggle)
+        sistema.add_hotkey(hk, ditador.toggle)
         return "toggle (aperta/aperta)"
 
     modo_txt = _apply_activation(hotkey, mode, tts_hotkey)
@@ -751,18 +621,22 @@ def main() -> None:
             ditador.run_tray()  # bloqueia ate "Sair"
         except Exception as e:
             print(f"[ditar] sem bandeja ({e}); rodando so com o atalho. Ctrl+C para sair.")
-            keyboard.wait()
+            sistema.wait()
     else:
         print("[ditar] Ctrl+C para sair.")
-        keyboard.wait()
+        sistema.wait()
 
 
 if __name__ == "__main__":
+    exit_code = 0
     try:
         main()
     except KeyboardInterrupt:
         pass
+    except plataforma.UnsupportedPlatform as e:  # o hard_exit abaixo engoliria o traceback
+        print(f"[ditar] {e}", file=sys.stderr)
+        exit_code = 1
     finally:
         # Encerra via TerminateProcess (transcrever.hard_exit): evita o crash de
         # teardown do contexto CUDA no Windows, depois do trabalho ja feito.
-        transcrever.hard_exit(0)
+        transcrever.hard_exit(exit_code)
