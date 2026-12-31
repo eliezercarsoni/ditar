@@ -5,11 +5,23 @@
 ; Compilar:
 ;   "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" build\installer.iss
 ; (consome a pasta onedir em build\dist\Ditar — rode o PyInstaller antes.)
+; Variante leve, sem CUDA: ISCC.exe /DCPU build\installer.iss (consome build\dist\Ditar-CPU).
+;
+; As duas variantes tem o MESMO AppId e a mesma pasta: instalar uma sobre a outra TROCA a
+; variante, em vez de deixar duas copias disputando o atalho global. config.json e historico
+; ficam em {app} e sao preservados.
 
 #define MyAppName "Ditar"
 #define MyAppVersion "1.3.10"
 #define MyAppPublisher "Eliezer Carsoni"
 #define MyAppExeName "Ditar.exe"
+#ifdef CPU
+  #define BundleDir "dist\Ditar-CPU"
+  #define SetupName "Ditar-Setup-CPU"
+#else
+  #define BundleDir "dist\Ditar"
+  #define SetupName "Ditar-Setup"
+#endif
 
 [Setup]
 AppId={{A2D986DC-87CA-4D0B-B25C-A9A9453A7282}
@@ -23,11 +35,11 @@ DisableProgramGroupPage=yes
 DisableDirPage=auto
 ; saida e identidade
 OutputDir=installer-output
-OutputBaseFilename=Ditar-Setup-{#MyAppVersion}
+OutputBaseFilename={#SetupName}-{#MyAppVersion}
 SetupIconFile=..\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 WizardStyle=modern
-; x64 (o bundle traz DLLs CUDA x64)
+; x64 (as DLLs do bundle sao x64)
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 ; compressao (balanço tamanho x tempo; AC-8 < 2GB)
@@ -43,8 +55,15 @@ Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 Name: "startup"; Description: "Iniciar o {#MyAppName} com o Windows"; GroupDescription: "Inicializacao:"; Flags: unchecked
 Name: "desktopicon"; Description: "Criar atalho na area de trabalho"; GroupDescription: "Atalhos:"
 
+#ifdef CPU
+; CPU instalada por cima da CUDA: sem isto sobrariam ~1,8 GB de DLL da NVIDIA sem uso.
+[InstallDelete]
+Type: filesandordirs; Name: "{app}\_internal\nvidia"
+Type: files; Name: "{app}\_internal\ctranslate2\cudnn64_9.dll"
+
+#endif
 [Files]
-Source: "dist\Ditar\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#BundleDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
