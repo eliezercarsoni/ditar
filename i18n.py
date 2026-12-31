@@ -30,6 +30,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "settings.model": "Modelo de voz",
         "settings.model_hint": "turbo = padrao (rapido); large-v3 = +qualidade; medium/small = menos VRAM. "
                                "Trocar o modelo exige reiniciar o Ditar (baixa na 1a vez).",
+        "settings.model_hint_cpu": "small = padrao (rapido); medium = +qualidade; turbo e large-v3 = melhores, mas "
+                                   "lentos sem placa NVIDIA. Trocar o modelo exige reiniciar o Ditar "
+                                   "(baixa na 1a vez).",
         "settings.language": "Idioma do ditado",
         "settings.language_auto": "Detectar (auto)",
         "settings.hotkey": "Atalho",
@@ -53,6 +56,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "settings.model": "Speech model",
         "settings.model_hint": "turbo = default (fast); large-v3 = better quality; medium/small = less VRAM. "
                                "Changing the model requires restarting Ditar (downloads on first use).",
+        "settings.model_hint_cpu": "small = default (fast); medium = better quality; turbo and large-v3 = best, but "
+                                   "slow without an NVIDIA GPU. Changing the model requires restarting Ditar "
+                                   "(downloads on first use).",
         "settings.language": "Dictation language",
         "settings.language_auto": "Detect (auto)",
         "settings.hotkey": "Hotkey",

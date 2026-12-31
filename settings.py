@@ -9,6 +9,7 @@ Fatia 1: escolher microfone + ligar/desligar som. (Modo hold/toggle e HUD: fatia
 from __future__ import annotations
 
 import config
+import variant
 from i18n import LANGUAGE_NAMES, t
 
 MODELS = ["large-v3-turbo", "large-v3", "medium", "small"]
@@ -58,7 +59,8 @@ def open_settings() -> None:
     var_model = tk.StringVar(value=str(cfg.get("model", "large-v3-turbo")))
     ttk.Combobox(frm, values=MODELS, textvariable=var_model, state="readonly", width=24).grid(
         column=0, row=3, sticky="w", pady=(2, 2))
-    ttk.Label(frm, text=t("settings.model_hint"),
+    model_hint = t("settings.model_hint_cpu") if variant.IS_CPU else t("settings.model_hint")
+    ttk.Label(frm, text=model_hint,
               foreground="#888", wraplength=430, justify="left").grid(
         column=0, row=4, sticky="w", pady=(0, 12))
 

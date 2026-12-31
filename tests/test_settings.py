@@ -8,6 +8,7 @@ import pytest
 import config
 import i18n
 import settings
+import variant
 
 
 def _widgets(pai):
@@ -90,3 +91,12 @@ def test_valor_invalido_aparece_como_igual_ao_windows(abrir):
     config.save(config.DEFAULTS | {"ui_language": ["xx"]})
     abrir("en", lambda root, widgets: _salvar(widgets))
     assert config.load()["ui_language"] == "auto"
+
+
+@pytest.mark.parametrize("cpu, padrao", [(False, "turbo = "), (True, "small = ")])
+def test_dica_do_modelo_mostra_o_padrao_da_variante(abrir, monkeypatch, cpu, padrao):
+    monkeypatch.setattr(variant, "IS_CPU", cpu)
+    textos = []
+    abrir("pt", lambda root, widgets: textos.extend(
+        str(w.cget("text")) for w in widgets if isinstance(w, ttk.Label)))
+    assert any(texto.startswith(padrao + "padrao") for texto in textos)
