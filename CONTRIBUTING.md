@@ -59,7 +59,8 @@ or audio — they use fake segments. CI runs the same suite on every PR.
 | `audio_store.py` | Optional dictation audio: saving, pruning, playback |
 | `firstrun.py` | Model download on first launch |
 | `updater.py` | Release check and delta updates |
-| `build/` | PyInstaller spec, Inno Setup script, delta builder |
+| `variant.py` | Which build is running (full CUDA or CPU-only) and its defaults |
+| `build/` | PyInstaller spec, Inno Setup script, delta builder (used by `.github/workflows/release.yml`) |
 | `falar*.py` | Experimental text-to-speech — **not** shipped in the release (see ADR-0006) |
 | `governance/` | Business case, ADRs, specs and roadmap (Portuguese) |
 
