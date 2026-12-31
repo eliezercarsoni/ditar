@@ -1,0 +1,146 @@
+name: Release build
+
+# Gera os instaladores como artifact. Publicar na pagina de Releases continua manual.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  # workflow_dispatch so aparece com o arquivo na main; no PR, prova que o build funciona.
+  pull_request:
+    paths:
+      - "build/**"
+      - ".github/workflows/release.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  installer:
+    name: installer (${{ matrix.variant }})
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: cpu
+            dist: Ditar-CPU
+            iscc: /DCPU
+          - variant: cuda
+            dist: Ditar
+            iscc: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check version
+        id: version
+        shell: bash
+        run: |
+          app=$(python -c "import version; print(version.VERSION)")
+          iss=$(sed -n 's/^#define MyAppVersion "\(.*\)".*/\1/p' build/installer.iss)
+          [ "$app" = "$iss" ] || { echo "::error::version.py ($app) != installer.iss ($iss)"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$app" ]; then
+            echo "::error::tag $GITHUB_REF_NAME != version.py ($app)"; exit 1
+          fi
+          echo "version=$app" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          if [ "${{ matrix.variant }}" = cpu ]; then
+            grep -v '^nvidia-' requirements.txt > requirements-build-ci.txt
+          else
+            cp requirements.txt requirements-build-ci.txt
+          fi
+          python -m pip install --no-cache-dir -r requirements-build-ci.txt -r build/requirements-build.txt
+
+      - name: PyInstaller
+        run: >
+          pyinstaller build\ditar.spec --distpath build\dist --workpath build\work --noconfirm
+          -- --variant ${{ matrix.variant }}
+
+      # Duas provas independentes: pelo nome do arquivo e pelo fabricante gravado no binario.
+      - name: No NVIDIA binaries in the CPU bundle
+        if: matrix.variant == 'cpu'
+        run: |
+          python build\nvidia_check.py build\dist\Ditar-CPU
+          if ($LASTEXITCODE) { exit 1 }
+          $files = Get-ChildItem build\dist\Ditar-CPU -Recurse -File -Include *.dll,*.pyd,*.exe
+          $bad = $files | Where-Object { "$($_.VersionInfo.CompanyName) $($_.VersionInfo.LegalCopyright)" -match 'NVIDIA' }
+          if ($bad) { $bad.FullName; Write-Error 'binario com fabricante NVIDIA'; exit 1 }
+          "$($files.Count) binarios conferidos, nenhum da NVIDIA"
+
+      - name: Bundle opens with the right defaults
+        shell: bash
+        run: |
+          help=$(build/dist/${{ matrix.dist }}/Transcrever.exe --help)
+          echo "$help"
+          if [ "${{ matrix.variant }}" = cpu ]; then device=cpu; model=small; else device=cuda; model=large-v3-turbo; fi
+          grep -q "device (default: $device)" <<< "$help"
+          grep -q "modelo (default: $model)" <<< "$help"
+
+      - name: Inno Setup
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
+          & $iscc /Qp ${{ matrix.iscc }} build\installer.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      # O proximo delta precisa do manifesto DESTE bundle, nao do de um build local.
+      - name: Manifest
+        run: python build\make_delta.py --variant ${{ matrix.variant }} ${{ steps.version.outputs.version }}
+
+      - name: Sizes and checksum
+        run: |
+          $exe = Get-Item build\installer-output\*.exe
+          $bundle = (Get-ChildItem build\dist\${{ matrix.dist }} -Recurse -File | Measure-Object Length -Sum).Sum
+          $sha = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          "$($exe.Name): $([math]::Round($exe.Length/1MB,1)) MB (bundle $([math]::Round($bundle/1MB,1)) MB) sha256 $sha" |
+            Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ditar-Setup-${{ matrix.variant }}-${{ steps.version.outputs.version }}
+          path: |
+            build/installer-output/*.exe
+            build/manifests/*.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+
+      # Daqui para baixo e prova de uso, depois do upload: uma falha do Hugging Face reprova o job
+      # mas nao joga fora o instalador.
+      - name: Install the CPU build over leftovers of a CUDA install
+        if: matrix.variant == 'cpu'
+        run: |
+          $app = "$env:LOCALAPPDATA\Ditar"
+          $old = "$app\_internal\nvidia\cublas\bin\cublas64_12.dll", "$app\_internal\ctranslate2\cudnn64_9.dll"
+          foreach ($f in $old) { New-Item $f -ItemType File -Force | Out-Null }
+          Set-Content "$app\config.json" '{"model": "medium"}'
+          $setup = (Get-Item build\installer-output\Ditar-Setup-CPU-*.exe).FullName
+          $p = Start-Process $setup '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($p.ExitCode) { Write-Error "instalador saiu com $($p.ExitCode)"; exit 1 }
+          python build\nvidia_check.py $app
+          if ($LASTEXITCODE) { exit 1 }
+          if ((Get-Content "$app\config.json" -Raw) -notmatch 'medium') { Write-Error 'config.json perdido'; exit 1 }
+
+      - name: Transcribe with the installed CPU build
+        if: matrix.variant == 'cpu'
+        run: |
+          Add-Type -AssemblyName System.Speech
+          $voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
+          $voice.SetOutputToWaveFile("$env:RUNNER_TEMP\fala.wav")
+          $voice.Speak('The quick brown fox jumps over the lazy dog.')
+          $voice.Dispose()
+          & "$env:LOCALAPPDATA\Ditar\Transcrever.exe" --language en "$env:RUNNER_TEMP\fala.wav"
+          $srt = Get-Content "$env:RUNNER_TEMP\fala.srt" -Raw
+          $srt
+          if ($srt -notmatch 'fox') { Write-Error 'transcricao vazia ou errada'; exit 1 }
