@@ -8,6 +8,7 @@ Fatia 1: escolher microfone + ligar/desligar som. (Modo hold/toggle e HUD: fatia
 
 from __future__ import annotations
 
+import audio_store
 import config
 import variant
 from i18n import LANGUAGE_NAMES, t
@@ -95,8 +96,21 @@ def open_settings() -> None:
     ttk.Checkbutton(frm, text=t("settings.live_text"),
                     variable=var_live).grid(column=0, row=14, sticky="w", pady=(0, 12))
 
+    var_audio = tk.BooleanVar(value=bool(cfg.get("save_audio", False)))
+    var_limit = tk.StringVar(value=str(audio_store.limit_bytes(cfg) // audio_store.MB))
+    audio = ttk.Frame(frm)
+    audio.grid(column=0, row=15, sticky="w", pady=(0, 12))
+    audio.columnconfigure(3, weight=1)  # a sobra de largura vai p/ depois do "MB"
+    ttk.Checkbutton(audio, text=t("settings.save_audio"), variable=var_audio).grid(column=0, row=0)
+    so_numero = (root.register(lambda s: s == "" or (s.isdecimal() and len(s) <= 7)), "%P")
+    ttk.Spinbox(audio, from_=0, to=9_999_999, increment=100, textvariable=var_limit, width=8,
+                validate="key", validatecommand=so_numero).grid(column=1, row=0, padx=4)
+    ttk.Label(audio, text="MB").grid(column=2, row=0)
+    ttk.Label(audio, text=t("settings.save_audio_hint"), foreground="#888", wraplength=430,
+              justify="left").grid(column=0, row=1, columnspan=4, sticky="w")
+
     ui_box = ttk.Frame(frm)
-    ui_box.grid(column=0, row=15, sticky="w", pady=(0, 12))
+    ui_box.grid(column=0, row=16, sticky="w", pady=(0, 12))
     ttk.Label(ui_box, text=t("settings.ui_language"), font=("Segoe UI", 10, "bold")).grid(
         column=0, row=0, sticky="w")
     cur_ui = cfg.get("ui_language")
@@ -108,13 +122,16 @@ def open_settings() -> None:
               justify="left").grid(column=0, row=2, sticky="w")
 
     status = ttk.Label(frm, text="", foreground="#2a7")
-    status.grid(column=0, row=17, sticky="w", pady=(8, 0))
+    status.grid(column=0, row=18, sticky="w", pady=(8, 0))
 
     def salvar() -> None:
         sel = var_mic.get()
         cfg["mic_device"] = None if sel == options[0] else int(sel.split("]")[0][1:])
         cfg["sound"] = bool(var_sound.get())
         cfg["live_text"] = bool(var_live.get())
+        cfg["save_audio"] = bool(var_audio.get())
+        if var_limit.get():
+            cfg["audio_limit_mb"] = int(var_limit.get())
         cfg["mode"] = var_mode.get()
         cfg["model"] = var_model.get().strip() or "large-v3-turbo"
         sel_lang = var_lang.get()
@@ -125,10 +142,11 @@ def open_settings() -> None:
         if hk:
             cfg["hotkey"] = hk
         config.save(cfg)
+        audio_store.prune(audio_store.limit_bytes(cfg))  # limite menor vale ja, sem esperar o proximo ditado
         status.config(text=t("settings.saved"))
 
     btns = ttk.Frame(frm)
-    btns.grid(column=0, row=16, sticky="w")
+    btns.grid(column=0, row=17, sticky="w")
     ttk.Button(btns, text=t("settings.save"), command=salvar).grid(column=0, row=0)
     ttk.Button(btns, text=t("settings.close"), command=root.destroy).grid(column=1, row=0, padx=(8, 0))
 

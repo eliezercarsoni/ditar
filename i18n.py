@@ -42,6 +42,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "settings.mode_hold": "Segurar — segura o atalho enquanto fala, solta para transcrever",
         "settings.sound": "Som suave ao gravar / parar",
         "settings.live_text": "Mostrar o texto enquanto eu falo (precisa de placa NVIDIA)",
+        "settings.save_audio": "Guardar o áudio dos ditados, até",
+        "settings.save_audio_hint": "O áudio fica só neste computador: nunca é enviado a lugar nenhum.\n"
+                                    "Passou do limite, apaga os mais antigos e mantém o texto; 0 apaga todos.",
         "settings.ui_language": "Idioma da interface",
         "settings.ui_language_auto": "Igual ao do Windows",
         "settings.ui_language_hint": "Vale ao reabrir esta janela. O resto do app ainda está só em português.",
@@ -68,6 +71,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "settings.mode_hold": "Hold — hold the hotkey while you speak, release to transcribe",
         "settings.sound": "Soft chime when recording starts / stops",
         "settings.live_text": "Show the text while I speak (requires an NVIDIA GPU)",
+        "settings.save_audio": "Keep dictation audio, up to",
+        "settings.save_audio_hint": "Audio stays on this computer: it is never sent anywhere.\n"
+                                    "Past the limit, the oldest are deleted and the text is kept; 0 deletes all.",
         "settings.ui_language": "Interface language",
         "settings.ui_language_auto": "Same as Windows",
         "settings.ui_language_hint": "Applies when you reopen this window. The rest of the app is still in Portuguese.",

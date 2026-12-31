@@ -58,6 +58,7 @@ or audio — they use fake segments. CI runs the same suite on every PR.
 | `i18n.py` | Interface strings (`pt`, `en`) and the `t()` lookup |
 | `settings.py`, `history.py`, `onboarding.py`, `hud.py` | Tk windows: settings, history, welcome, floating HUD |
 | `db.py` | SQLite dictation history |
+| `audio_store.py` | Optional dictation audio: saving, pruning, playback |
 | `firstrun.py` | Model download on first launch |
 | `updater.py` | Release check and delta updates |
 | `variant.py` | Which build is running (full CUDA or CPU-only) and its defaults |

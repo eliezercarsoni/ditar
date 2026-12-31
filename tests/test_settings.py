@@ -5,6 +5,7 @@ from tkinter import ttk
 
 import pytest
 
+import audio_store
 import config
 import i18n
 import settings
@@ -44,6 +45,7 @@ def abrir(raiz, tmp_path, monkeypatch):
     """Abre a janela de verdade, entrega os widgets a `acao` no lugar do mainloop e fecha."""
     monkeypatch.setattr(config, "CONFIG_DIR", tmp_path)
     monkeypatch.setattr(config, "CONFIG_PATH", tmp_path / "config.json")
+    monkeypatch.setattr(audio_store, "AUDIO_DIR", tmp_path / "audio")  # salvar tambem poda
     monkeypatch.setattr(settings, "_input_devices", lambda: [(1, "Mic A"), (7, "Mic B")])
 
     def _abrir(idioma, acao):

@@ -41,6 +41,7 @@ import variant  # noqa: E402   (build CUDA ou CPU: device e modelo padrao)
 import version  # noqa: E402   (versao do app, p/ auto-update)
 import updater  # noqa: E402   (auto-update via GitHub Releases — ADR-0003/0004)
 import db  # noqa: E402         (historico de ditados em SQLite)
+import audio_store  # noqa: E402  (audio dos ditados, opcional, com limite de espaco)
 import plataforma  # noqa: E402 (atalho, injecao, app em foco e instancia unica de cada SO)
 try:  # caminho inverso: le texto em voz alta (Kokoro em CPU). Fora do build da release.
     import falar  # noqa: E402
@@ -225,7 +226,8 @@ class Ditador:
             if text:
                 app = _foreground_app()
                 self._inject(text)
-                db.add(text, app=app, model=self.model_name)  # historico (nao derruba o fluxo)
+                row = db.add(text, app=app, model=self.model_name)  # historico (nao derruba o fluxo)
+                audio_store.save_async(row, audio)  # so se ligado nas Configuracoes; outra thread
                 dur = audio.size / SAMPLE_RATE
                 print(
                     f"[ditar] {dur:.1f}s de audio -> '{text}' "
