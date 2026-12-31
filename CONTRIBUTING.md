@@ -50,7 +50,8 @@ or audio — they use fake segments. CI runs the same suite on every PR.
 
 | File | What it does |
 |---|---|
-| `ditar.py` | Dictation daemon: hotkey, recording, transcription, text injection, tray |
+| `ditar.py` | Dictation daemon: recording, transcription, activation modes, tray |
+| `plataforma/` | OS-specific layer: global hotkey, text injection, foreground app, single instance (Windows today) |
 | `transcrever.py` | Batch transcription CLI (`.srt` + `.md`) |
 | `live.py` | Live preview: transcribes the recording in progress for the HUD |
 | `config.py` | Persistent settings (`config.json`) with defaults |
