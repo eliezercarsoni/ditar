@@ -45,9 +45,9 @@ you can pick a larger, more accurate (and slower) model in *Settings*.
 
 ## Voice dictation
 
-> The interface is currently in Portuguese; English UI is
-> [on the roadmap](https://github.com/eliezercarsoni/ditar/labels/good%20first%20issue) and a
-> great first contribution. Menu names below are translated.
+> The **Settings** window is available in English and Portuguese; the rest of the interface is
+> still in Portuguese, so menu names below are translated. Translating a window is a great first
+> contribution: see [how to do it](CONTRIBUTING.md#translating-the-interface).
 
 Ditar lives in the **system tray**. Default hotkey: **`CTRL+ALT+D`** (configurable).
 
@@ -60,8 +60,9 @@ Ditar lives in the **system tray**. Default hotkey: **`CTRL+ALT+D`** (configurab
   clipboard is restored. If another app is holding the clipboard, Ditar types the text
   directly (SendInput) — the dictation is never lost.
 
-**Settings** (tray menu → *Settings*): microphone, **speech model**, **language**, sound
-on/off, live text, mode (hold/toggle) and hotkey. Mic, sound, language and live text apply immediately; mode and
+**Settings** (tray menu → *Settings*): microphone, **speech model**, **dictation language**, sound
+on/off, live text, mode (hold/toggle), hotkey and **interface language** (follows Windows by
+default; applies when a window is reopened). Mic, sound, dictation language and live text apply immediately; mode and
 hotkey within seconds; **changing the model requires restarting Ditar** (and downloads the new
 model on first use).
 
