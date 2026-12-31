@@ -19,7 +19,7 @@ installer that matches your PC and run it:
 
 | Your PC | Installer | Size | Default model |
 |---|---|---|---|
-| **No NVIDIA GPU**, or not sure | `Ditar-Setup-CPU-<version>.exe` | under 200 MB (target) | `small` (~500 MB, downloaded on first launch) |
+| **No NVIDIA GPU**, or not sure | `Ditar-Setup-CPU-<version>.exe` | ~80 MB | `small` (~500 MB, downloaded on first launch) |
 | **NVIDIA GPU** | `Ditar-Setup-<version>.exe` | ~1 GB (bundles the CUDA libraries) | `large-v3-turbo` (~1.5 GB, downloaded on first launch) |
 
 If a release has no `Ditar-Setup-CPU` file yet, use the full installer: it also works without a GPU.

@@ -13,7 +13,7 @@ certo para o seu computador e execute:
 
 | Seu computador | Instalador | Tamanho | Modelo padrão |
 |---|---|---|---|
-| **Sem placa NVIDIA**, ou não sabe | `Ditar-Setup-CPU-<versão>.exe` | menos de 200 MB (meta) | `small` (~500 MB, baixado na 1ª execução) |
+| **Sem placa NVIDIA**, ou não sabe | `Ditar-Setup-CPU-<versão>.exe` | ~80 MB | `small` (~500 MB, baixado na 1ª execução) |
 | **Com placa NVIDIA** | `Ditar-Setup-<versão>.exe` | ~1 GB (traz as bibliotecas CUDA) | `large-v3-turbo` (~1,5 GB, baixado na 1ª execução) |
 
 Se a release ainda não tiver um arquivo `Ditar-Setup-CPU`, use o completo: ele também funciona sem placa.
