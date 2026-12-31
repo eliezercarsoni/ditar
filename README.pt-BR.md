@@ -34,11 +34,13 @@ Um ícone fica na **bandeja do sistema**. Atalho padrão: **`CTRL+ALT+D`** (conf
 - **Modo Toggle** (padrão): aperte para começar, aperte de novo para parar.
 - **Modo Segurar**: segure `CTRL+ALT+D` enquanto fala, solte → o texto é digitado no app em foco.
 - Um **HUD** flutuante mostra "Ouvindo…" / "Escrevendo…"; um **som suave** marca início/fim.
+- **Texto ao vivo**: com placa NVIDIA, o HUD mostra as palavras enquanto você fala. É uma prévia:
+  o texto colado no fim sai da gravação inteira. Dá para desligar nas Configurações.
 - O texto é colado via clipboard (robusto para acentuação PT) e o clipboard anterior é restaurado;
   se o clipboard estiver ocupado por outro app, o Ditar digita o texto direto (SendInput) — sem perder o ditado.
 
 **Configurações** (menu da bandeja → *Configurações*): microfone, **modelo de voz**, **idioma**,
-som on/off, modo (segurar/toggle) e atalho. Mic, som e idioma valem na hora; modo e atalho aplicam
+som on/off, texto ao vivo, modo (segurar/toggle) e atalho. Mic, som, idioma e texto ao vivo valem na hora; modo e atalho aplicam
 em segundos; **trocar o modelo exige reiniciar o Ditar** (e baixa o novo modelo na 1ª vez).
 
 > Para digitar dentro de apps abertos **como administrador**, o Ditar também precisa rodar como

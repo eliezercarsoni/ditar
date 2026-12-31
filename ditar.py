@@ -38,6 +38,7 @@ import transcrever  # noqa: E402  (efeito colateral: configura PATH das DLLs CUD
 import firstrun  # noqa: E402  (garante o modelo no cache; splash de download no 1o uso)
 import config  # noqa: E402   (preferencias persistentes: mic, som, atalho)
 import hud  # noqa: E402       (HUD flutuante "Ouvindo.../Escrevendo...")
+import live  # noqa: E402      (texto ao vivo no HUD durante a gravacao)
 import version  # noqa: E402   (versao do app, p/ auto-update)
 import updater  # noqa: E402   (auto-update via GitHub Releases — ADR-0003/0004)
 import db  # noqa: E402         (historico de ditados em SQLite)
@@ -198,6 +199,7 @@ class Ditador:
         self._state = "idle"            # idle | recording | transcribing
         self._frames: list[np.ndarray] = []
         self._stream: sd.InputStream | None = None
+        self._live: live.LivePreview | None = None
         self._tray = None               # pystray.Icon, se houver
         self.leitor = None              # falar.Leitor (ler selecao), atribuido no main()
 
@@ -217,8 +219,9 @@ class Ditador:
             self.sound = bool(cfg.get("sound", True))
             lang_raw = cfg.get("language", "pt")  # idioma aplica ao vivo (modelo exige reiniciar)
             self.language = None if str(lang_raw).lower() == "auto" else lang_raw
+            live_text = bool(cfg.get("live_text", True))
         except Exception:
-            pass
+            live_text = False
         self._frames = []
         self._stream = sd.InputStream(
             samplerate=SAMPLE_RATE,
@@ -228,8 +231,18 @@ class Ditador:
             callback=self._on_audio,
         )
         self._stream.start()
+        if self._hud is not None:
+            self._hud.set_text("")
+            # so com GPU: em CPU a previa seria mais lenta que a fala e atrasaria o texto final
+            if live_text and self.model.model.device == "cuda":
+                self._live = live.LivePreview(
+                    self.model, self._frames, self.language, self._hud.set_text)
+                self._live.start()
 
     def _stop_recording(self) -> np.ndarray:
+        if self._live is not None:
+            self._live.stop()
+            self._live = None
         if self._stream is not None:
             self._stream.stop()
             self._stream.close()
