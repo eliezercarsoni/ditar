@@ -8,16 +8,27 @@ sem conta, sem mensalidade — o áudio **nunca sai da máquina**.
 
 ## Instalar (Windows)
 
-Na [última release](https://github.com/eliezercarsoni/ditar/releases/latest), baixe o
-**`Ditar-Setup-<versão>.exe`** (o instalador completo, ~1 GB) e execute. A instalação é
-**por usuário, sem prompt de administrador**, em `%LocalAppData%\Ditar`, e cria atalhos no
-Menu Iniciar e na Área de Trabalho.
+Na [última release](https://github.com/eliezercarsoni/ditar/releases/latest), baixe o instalador
+certo para o seu computador e execute:
+
+| Seu computador | Instalador | Tamanho | Modelo padrão |
+|---|---|---|---|
+| **Sem placa NVIDIA**, ou não sabe | `Ditar-Setup-CPU-<versão>.exe` | ~80 MB | `small` (~500 MB, baixado na 1ª execução) |
+| **Com placa NVIDIA** | `Ditar-Setup-<versão>.exe` | ~1 GB (traz as bibliotecas CUDA) | `large-v3-turbo` (~1,5 GB, baixado na 1ª execução) |
+
+Se a release ainda não tiver um arquivo `Ditar-Setup-CPU`, use o completo: ele também funciona sem placa.
+
+Os dois instalam **por usuário, sem prompt de administrador**, em `%LocalAppData%\Ditar`, e criam
+atalhos no Menu Iniciar e na Área de Trabalho. A versão CPU tem os mesmos recursos, menos o texto
+ao vivo, que precisa da placa; dá para escolher um modelo maior, mais preciso e mais lento, nas
+*Configurações*.
+
+> **Trocar de versão:** feche o Ditar e execute o outro instalador. Ele substitui o anterior e
+> mantém suas configurações e o histórico, **inclusive o modelo que estava escolhido**; por isso,
+> confira o modelo nas *Configurações*: `small` é o leve para CPU, `large-v3-turbo` para NVIDIA.
 
 > Os arquivos `delta-*.zip` da release são atualizações incrementais aplicadas pelo próprio
 > app (ver *Atualizações automáticas*) — **não** servem para uma instalação nova.
-
-> GPU NVIDIA é usada automaticamente (as libs CUDA vêm no pacote). Sem GPU, cai para CPU.
-> Na 1ª execução, o modelo de voz (~1,5 GB) é baixado uma vez (com barra de progresso).
 
 > **Aviso do Windows SmartScreen.** O instalador ainda **não é assinado digitalmente**, então
 > o Windows mostra *"O Windows protegeu o computador"*. Para seguir: **Mais informações →
@@ -66,10 +77,11 @@ Formatos: qualquer um que o ffmpeg leia (`.ogg`, `.mp3`, `.m4a`, `.wav`, `.opus`
 O app checa a [página de releases](https://github.com/eliezercarsoni/ditar/releases) e avisa quando
 há versão nova (menu da bandeja → *Verificar atualizações*). A atualização é **delta**: baixa só os
 arquivos que mudaram (uns MB), não o pacote inteiro — fecha, atualiza e reabre o app sozinho.
+A versão CPU e a completa seguem cada uma as suas próprias atualizações.
 
 ## Performance
 
-Na RTX 3050 6GB: **~16× mais rápido que tempo real** (1h de áudio em ~4 min). Modelo padrão
+Com a versão completa na RTX 3050 6GB: **~16× mais rápido que tempo real** (1h de áudio em ~4 min). Modelo padrão
 `large-v3-turbo` (CUDA, `int8_float16`, pt), qualidade equivalente ao Whisper large-v3.
 
 ## Troubleshooting
@@ -97,7 +109,12 @@ py -3.12 -m venv .venv
 # empacotar:
 .venv\Scripts\pyinstaller.exe build\ditar.spec --distpath build\dist --workpath build\work --noconfirm
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" build\installer.iss
+# versão CPU (sem CUDA):
+.venv\Scripts\pyinstaller.exe build\ditar.spec --distpath build\dist --workpath build\work --noconfirm -- --variant cpu
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /DCPU build\installer.iss
 ```
+
+O workflow *Release build* (`.github/workflows/release.yml`) gera os dois instaladores no GitHub Actions.
 
 A governança do projeto (business case, ADRs, specs, roadmap) está em [`governance/`](governance/).
 

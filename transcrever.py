@@ -70,6 +70,7 @@ _add_cuda_dlls_to_path()
 from faster_whisper import WhisperModel  # noqa: E402
 
 import firstrun  # noqa: E402
+import variant  # noqa: E402
 
 
 def hard_exit(code: int = 0) -> None:
@@ -273,9 +274,10 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="pular audios que ja tem .srt e .md gerados",
     )
-    p.add_argument("--model", default="large-v3-turbo", help="modelo (default: large-v3-turbo)")
+    p.add_argument("--model", default=variant.MODEL, help="modelo (default: %(default)s)")
     p.add_argument("--language", default="pt", help="codigo do idioma (default: pt; use 'auto' p/ detectar)")
-    p.add_argument("--device", default="cuda", choices=["cuda", "cpu", "auto"], help="device (default: cuda)")
+    p.add_argument("--device", default=variant.DEVICE, choices=["cuda", "cpu", "auto"],
+                   help="device (default: %(default)s)")
     p.add_argument(
         "--compute-type",
         default=None,
