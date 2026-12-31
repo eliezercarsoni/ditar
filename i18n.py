@@ -24,30 +24,30 @@ LANGUAGE_NAMES = {"pt": "Português", "en": "English"}
 
 STRINGS: dict[str, dict[str, str]] = {
     "pt": {
-        "settings.title": "Ditar — Configuracoes",
+        "settings.title": "Ditar — Configurações",
         "settings.mic": "Microfone de entrada",
-        "settings.mic_default": "(padrao do Windows)",
+        "settings.mic_default": "(padrão do Windows)",
         "settings.model": "Modelo de voz",
-        "settings.model_hint": "turbo = padrao (rapido); large-v3 = +qualidade; medium/small = menos VRAM. "
-                               "Trocar o modelo exige reiniciar o Ditar (baixa na 1a vez).",
-        "settings.model_hint_cpu": "small = padrao (rapido); medium = +qualidade; turbo e large-v3 = melhores, mas "
+        "settings.model_hint": "turbo = padrão (rápido); large-v3 = +qualidade; medium/small = menos VRAM. "
+                               "Trocar o modelo exige reiniciar o Ditar (baixa na 1ª vez).",
+        "settings.model_hint_cpu": "small = padrão (rápido); medium = +qualidade; turbo e large-v3 = melhores, mas "
                                    "lentos sem placa NVIDIA. Trocar o modelo exige reiniciar o Ditar "
-                                   "(baixa na 1a vez).",
+                                   "(baixa na 1ª vez).",
         "settings.language": "Idioma do ditado",
         "settings.language_auto": "Detectar (auto)",
         "settings.hotkey": "Atalho",
-        "settings.hotkey_hint": "ex.: ctrl+alt+d  (evite ctrl+alt+space — e do Claude).",
-        "settings.mode": "Modo de ativacao",
+        "settings.hotkey_hint": "ex.: ctrl+alt+d  (evite ctrl+alt+space — é do Claude).",
+        "settings.mode": "Modo de ativação",
         "settings.mode_toggle": "Toggle — aperta para iniciar, aperta de novo para parar",
         "settings.mode_hold": "Segurar — segura o atalho enquanto fala, solta para transcrever",
         "settings.sound": "Som suave ao gravar / parar",
         "settings.live_text": "Mostrar o texto enquanto eu falo (precisa de placa NVIDIA)",
         "settings.ui_language": "Idioma da interface",
         "settings.ui_language_auto": "Igual ao do Windows",
-        "settings.ui_language_hint": "Vale ao reabrir esta janela. O resto do app ainda esta so em portugues.",
+        "settings.ui_language_hint": "Vale ao reabrir esta janela. O resto do app ainda está só em português.",
         "settings.save": "Salvar",
         "settings.close": "Fechar",
-        "settings.saved": "Salvo. Aplica em ~2s; trocar o modelo so vale ao reiniciar o Ditar.",
+        "settings.saved": "Salvo. Aplica em ~2s; trocar o modelo só vale ao reiniciar o Ditar.",
     },
     "en": {
         "settings.title": "Ditar — Settings",
