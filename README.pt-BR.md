@@ -40,8 +40,14 @@ Um ícone fica na **bandeja do sistema**. Atalho padrão: **`CTRL+ALT+D`** (conf
   se o clipboard estiver ocupado por outro app, o Ditar digita o texto direto (SendInput) — sem perder o ditado.
 
 **Configurações** (menu da bandeja → *Configurações*): microfone, **modelo de voz**, **idioma**,
-som on/off, texto ao vivo, modo (segurar/toggle) e atalho. Mic, som, idioma e texto ao vivo valem na hora; modo e atalho aplicam
+som on/off, texto ao vivo, áudio dos ditados, modo (segurar/toggle) e atalho. Mic, som, idioma, texto ao vivo e áudio dos ditados valem na hora; modo e atalho aplicam
 em segundos; **trocar o modelo exige reiniciar o Ditar** (e baixa o novo modelo na 1ª vez).
+
+**Guardar o áudio (opcional, desligado por padrão)**: o Ditar também pode guardar o áudio de cada
+ditado, para você ouvir de novo na janela de *Histórico* (itens com ♪). Os arquivos são WAV (~2 MB
+por minuto), ficam em `%LocalAppData%\Ditar\audio` e nunca saem do computador. Você define o limite
+de espaço (padrão 500 MB, cerca de 4h30 de fala); passou dele, os áudios mais antigos são apagados e
+o texto fica. Desligar a opção mantém o que já foi guardado; para apagar tudo, ponha o limite em 0.
 
 > Para digitar dentro de apps abertos **como administrador**, o Ditar também precisa rodar como
 > admin (limitação do hook de teclado do Windows). Em apps normais, funciona sem elevação.

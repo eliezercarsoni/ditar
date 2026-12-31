@@ -11,7 +11,7 @@ alwaysApply: true
 >
 > **Validação (2026-06-28):** `db.py` (SQLite) round-trip OK (add/recent/busca); `ditar.py` grava
 > cada ditado no `_do_transcribe` (texto + app em foco + modelo); janela `--history` abre no bundle
-> congelado. Entregue na **v1.3.5** (delta 11 MB). US-3.3 (áudio + poda) fica no backlog.
+> congelado. Entregue na **v1.3.5** (delta 11 MB). US-3.3 (áudio + poda) ficou para a R4.
 
 ## Resumo
 Cada ditado é salvo localmente em SQLite (texto, data, app de origem, modelo) e há uma janela
@@ -31,8 +31,9 @@ para **buscar** ditados antigos e **copiar de novo**.
 - **Então** vê os ditados recentes filtrados (mais novos primeiro), com data e app de origem,
   e pode **copiar** o texto de um item para o clipboard.
 
-### AC-3 (fora desta fatia — É3 completo): áudio opcional + poda por orçamento *(US-3.3)*
-→ backlog (R4/depois).
+### AC-3: áudio opcional + poda por orçamento *(US-3.3)*
+→ entregue na R4: **implementado, aguardando teste no Windows**. Contrato em
+[`../R4-audio-historico/spec.md`](../R4-audio-historico/spec.md).
 
 ## Casos de borda
 - DB inexistente/corrompido → recria/ignora, nunca derruba o daemon.
@@ -40,7 +41,7 @@ para **buscar** ditados antigos e **copiar de novo**.
 - Sem app em foco detectável → grava app vazio.
 
 ## Fora de escopo
-- Áudio do ditado + poda (US-3.3) · export · edição de itens.
+- Áudio do ditado + poda (US-3.3, ver AC-3) · export · edição de itens.
 
 ## Rastreabilidade
 - Origem: business case É3 (US-3.1/3.2).

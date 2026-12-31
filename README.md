@@ -51,9 +51,15 @@ Ditar lives in the **system tray**. Default hotkey: **`CTRL+ALT+D`** (configurab
   directly (SendInput) — the dictation is never lost.
 
 **Settings** (tray menu → *Settings*): microphone, **speech model**, **language**, sound
-on/off, live text, mode (hold/toggle) and hotkey. Mic, sound, language and live text apply immediately; mode and
+on/off, live text, dictation audio, mode (hold/toggle) and hotkey. Mic, sound, language, live text and dictation audio apply immediately; mode and
 hotkey within seconds; **changing the model requires restarting Ditar** (and downloads the new
 model on first use).
+
+**Keep the audio (optional, off by default)**: Ditar can also save the audio of each dictation, so
+you can listen to it again in the *History* window (items marked ♪). The files are WAV (~2 MB per
+minute) in `%LocalAppData%\Ditar\audio` and never leave your computer. You set the space limit
+(500 MB by default, about 4.5 hours of speech); past it, the oldest audio is deleted and the text
+stays. Turning the option off keeps what was already saved; to delete it all, set the limit to 0.
 
 > To type into apps running **as administrator**, Ditar must also run as administrator
 > (a Windows keyboard-hook limitation). Regular apps work without elevation.

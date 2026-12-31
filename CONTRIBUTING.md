@@ -56,6 +56,7 @@ or audio — they use fake segments. CI runs the same suite on every PR.
 | `config.py` | Persistent settings (`config.json`) with defaults |
 | `settings.py`, `history.py`, `onboarding.py`, `hud.py` | Tk windows: settings, history, welcome, floating HUD |
 | `db.py` | SQLite dictation history |
+| `audio_store.py` | Optional dictation audio: saving, pruning, playback |
 | `firstrun.py` | Model download on first launch |
 | `updater.py` | Release check and delta updates |
 | `build/` | PyInstaller spec, Inno Setup script, delta builder |
