@@ -85,16 +85,21 @@ def open_settings() -> None:
 
     var_sound = tk.BooleanVar(value=bool(cfg.get("sound", True)))
     ttk.Checkbutton(frm, text="Som suave ao gravar / parar", variable=var_sound).grid(
-        column=0, row=13, sticky="w", pady=(0, 12)
+        column=0, row=13, sticky="w"
     )
 
+    var_live = tk.BooleanVar(value=bool(cfg.get("live_text", True)))
+    ttk.Checkbutton(frm, text="Mostrar o texto enquanto eu falo (precisa de placa NVIDIA)",
+                    variable=var_live).grid(column=0, row=14, sticky="w", pady=(0, 12))
+
     status = ttk.Label(frm, text="", foreground="#2a7")
-    status.grid(column=0, row=15, sticky="w", pady=(8, 0))
+    status.grid(column=0, row=16, sticky="w", pady=(8, 0))
 
     def salvar() -> None:
         sel = var_mic.get()
         cfg["mic_device"] = None if sel.startswith("(padrao") else int(sel.split("]")[0][1:])
         cfg["sound"] = bool(var_sound.get())
+        cfg["live_text"] = bool(var_live.get())
         cfg["mode"] = var_mode.get()
         cfg["model"] = var_model.get().strip() or "large-v3-turbo"
         sel_lang = var_lang.get()
@@ -106,7 +111,7 @@ def open_settings() -> None:
         status.config(text="Salvo. Aplica em ~2s; trocar o modelo so vale ao reiniciar o Ditar.")
 
     btns = ttk.Frame(frm)
-    btns.grid(column=0, row=14, sticky="w")
+    btns.grid(column=0, row=15, sticky="w")
     ttk.Button(btns, text="Salvar", command=salvar).grid(column=0, row=0)
     ttk.Button(btns, text="Fechar", command=root.destroy).grid(column=1, row=0, padx=(8, 0))
 

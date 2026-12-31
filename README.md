@@ -44,12 +44,14 @@ Ditar lives in the **system tray**. Default hotkey: **`CTRL+ALT+D`** (configurab
 - **Toggle mode** (default): press to start, press again to stop.
 - **Hold mode**: hold the hotkey while you speak, release to type.
 - A floating **HUD** shows when it is listening and writing; a **soft chime** marks start and stop.
+- **Live text**: with an NVIDIA GPU, the HUD shows your words while you speak. It is a preview:
+  the text pasted at the end comes from the whole recording. Can be turned off in Settings.
 - Text is pasted through the clipboard (robust for accented characters) and your previous
   clipboard is restored. If another app is holding the clipboard, Ditar types the text
   directly (SendInput) — the dictation is never lost.
 
 **Settings** (tray menu → *Settings*): microphone, **speech model**, **language**, sound
-on/off, mode (hold/toggle) and hotkey. Mic, sound and language apply immediately; mode and
+on/off, live text, mode (hold/toggle) and hotkey. Mic, sound, language and live text apply immediately; mode and
 hotkey within seconds; **changing the model requires restarting Ditar** (and downloads the new
 model on first use).
 
