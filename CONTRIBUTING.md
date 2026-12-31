@@ -55,6 +55,7 @@ or audio — they use fake segments. CI runs the same suite on every PR.
 | `transcrever.py` | Batch transcription CLI (`.srt` + `.md`) |
 | `live.py` | Live preview: transcribes the recording in progress for the HUD |
 | `config.py` | Persistent settings (`config.json`) with defaults |
+| `i18n.py` | Interface strings (`pt`, `en`) and the `t()` lookup |
 | `settings.py`, `history.py`, `onboarding.py`, `hud.py` | Tk windows: settings, history, welcome, floating HUD |
 | `db.py` | SQLite dictation history |
 | `firstrun.py` | Model download on first launch |
@@ -63,6 +64,36 @@ or audio — they use fake segments. CI runs the same suite on every PR.
 | `build/` | PyInstaller spec, Inno Setup script, delta builder (used by `.github/workflows/release.yml`) |
 | `falar*.py` | Experimental text-to-speech — **not** shipped in the release (see ADR-0006) |
 | `governance/` | Business case, ADRs, specs and roadmap (Portuguese) |
+
+## Translating the interface
+
+All interface strings live in [`i18n.py`](i18n.py): one table per language, looked up with
+`t("window.name")`. The `ui_language` setting picks the table (`auto` follows the Windows display
+language). It is unrelated to `language`, which is the language you *dictate* in.
+
+**Translate a window** (`settings.py` is the finished example):
+
+1. Move each visible string to the `pt` table under a `<window>.<name>` key, unchanged, and add
+   the English text under the same key in `en`.
+2. In the window, `from i18n import t` and use `t("history.search")` in place of the literal.
+   Variable parts are named: `"history.count": "{n} dictation(s)"` with `t("history.count", n=3)`.
+3. Call `t()` when the window is built, not at module level, where it would run at import time.
+   Never compare against a displayed text (`startswith("(padrao")`): it changes with the language.
+4. Open the window in both languages (set `ui_language` in *Settings* or in `config.json`) and
+   check that nothing is cut off. Attach both screenshots to the PR, with no personal data in them.
+
+Log lines (`print`) and code comments are not interface text and stay as they are.
+
+**Add a language** (e.g. Spanish):
+
+1. Add its name to `LANGUAGE_NAMES`, written in that language: `"es": "Español"`. Use the
+   two-letter code Windows locales start with (`es_ES` → `es`), so `auto` picks it up.
+2. Add an `"es"` table to `STRINGS` with every key of `pt`. The Settings selector shows it
+   automatically.
+
+`tests/test_i18n.py` fails if a language is missing a key or a `{placeholder}`, or if the code uses
+a key that does not exist. At runtime a missing key falls back to another language. Tests run with
+the interface in Portuguese (`tests/conftest.py`); call `i18n.set_language("en")` to test English.
 
 ## Pull requests
 
