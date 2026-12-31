@@ -4,11 +4,16 @@ Gera o manifesto e o delta (arquivos mudados vs versao anterior) p/ auto-update.
 Uso:
     python build/make_delta.py <versao>                  # baseline: so escreve o manifesto
     python build/make_delta.py <versao> <versao_anterior># gera delta-<versao>.zip + update.json
+    python build/make_delta.py --variant cpu <versao> [<versao_anterior>]
+
+A variante CPU tem trilha propria (dist/Ditar-CPU, manifest-cpu-*, delta-cpu-*, update-cpu.json).
+Os nomes sem sufixo sao os da CUDA: e o que os clientes ja instalados procuram.
 
 Le o bundle de build/dist/Ditar. Guarda manifestos em build/manifests/ (precisam persistir
 entre releases p/ calcular o proximo delta). Saidas de publicacao em build/delta-output/.
 """
 
+import argparse
 import hashlib
 import json
 import os
@@ -16,7 +21,7 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))  # .../build
-DIST = os.path.join(ROOT, "dist", "Ditar")
+DIST = os.path.join(ROOT, "dist")
 MANI_DIR = os.path.join(ROOT, "manifests")
 OUT = os.path.join(ROOT, "delta-output")
 SKIP = {"ditar.log", "config.json"}  # dados locais, fora do bundle
@@ -43,36 +48,42 @@ def build_manifest(dist: str) -> dict:
 
 
 def main() -> None:
-    if len(sys.argv) < 2:
-        sys.exit("uso: make_delta.py <versao> [versao_anterior]")
-    version = sys.argv[1]
-    from_version = sys.argv[2] if len(sys.argv) > 2 else None
+    ap = argparse.ArgumentParser(description="Gera o manifesto e o delta de uma versao (ADR-0004).")
+    ap.add_argument("version", metavar="versao")
+    ap.add_argument("from_version", metavar="versao_anterior", nargs="?")
+    ap.add_argument("--variant", choices=["cuda", "cpu"], default="cuda")
+    args = ap.parse_args()
+    version, from_version = args.version, args.from_version
+    dist = os.path.join(DIST, "Ditar-CPU" if args.variant == "cpu" else "Ditar")
+    tag = "cpu-" if args.variant == "cpu" else ""
+    if not os.path.isdir(dist):
+        sys.exit(f"ERRO: bundle nao encontrado: {dist}")
     os.makedirs(MANI_DIR, exist_ok=True)
     os.makedirs(OUT, exist_ok=True)
 
-    mani = build_manifest(DIST)
-    json.dump(mani, open(os.path.join(MANI_DIR, f"manifest-{version}.json"), "w"))
-    print(f"manifest-{version}.json: {len(mani)} arquivos")
+    mani = build_manifest(dist)
+    json.dump(mani, open(os.path.join(MANI_DIR, f"manifest-{tag}{version}.json"), "w"))
+    print(f"manifest-{tag}{version}.json: {len(mani)} arquivos")
 
     if not from_version:
         print("(baseline — sem delta)")
         return
 
-    prevp = os.path.join(MANI_DIR, f"manifest-{from_version}.json")
+    prevp = os.path.join(MANI_DIR, f"manifest-{tag}{from_version}.json")
     if not os.path.exists(prevp):
         sys.exit(f"ERRO: manifesto anterior nao encontrado: {prevp}")
     prev = json.load(open(prevp))
     changed = [r for r, i in mani.items() if prev.get(r, {}).get("sha256") != i["sha256"]]
 
-    zp = os.path.join(OUT, f"delta-{version}.zip")
+    zp = os.path.join(OUT, f"delta-{tag}{version}.zip")
     with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
         for rel in changed:
-            z.write(os.path.join(DIST, rel), rel)
+            z.write(os.path.join(dist, rel), rel)
     json.dump(
-        {"version": version, "from_version": from_version, "delta": f"delta-{version}.zip"},
-        open(os.path.join(OUT, "update.json"), "w"),
+        {"version": version, "from_version": from_version, "delta": f"delta-{tag}{version}.zip"},
+        open(os.path.join(OUT, "update-cpu.json" if tag else "update.json"), "w"),
     )
-    print(f"delta-{version}.zip: {len(changed)} arquivos, {os.path.getsize(zp)/1048576:.1f} MB (de {from_version})")
+    print(f"delta-{tag}{version}.zip: {len(changed)} arquivos, {os.path.getsize(zp)/1048576:.1f} MB (de {from_version})")
     for rel in changed[:10]:
         print("   +", rel)
 
