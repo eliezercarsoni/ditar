@@ -97,7 +97,7 @@ def test_microfone_com_falha_volta_a_ficar_pronto(app, mic):
 
 
 def test_soltar_antes_de_ligar_cancela_no_modo_segurar(app, mic, monkeypatch):
-    monkeypatch.setattr(ditar.keyboard, "is_pressed", lambda _k: False)
+    monkeypatch.setattr(ditar.sistema, "is_pressed", lambda _k: False)
     app.hold_press()
     _espera(lambda: app._state == "idle")
     mic.liberar.set()
