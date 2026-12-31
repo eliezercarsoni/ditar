@@ -39,6 +39,7 @@ import firstrun  # noqa: E402  (garante o modelo no cache; splash de download no
 import config  # noqa: E402   (preferencias persistentes: mic, som, atalho)
 import hud  # noqa: E402       (HUD flutuante "Ouvindo.../Escrevendo...")
 import live  # noqa: E402      (texto ao vivo no HUD durante a gravacao)
+import variant  # noqa: E402   (build CUDA ou CPU: device e modelo padrao)
 import version  # noqa: E402   (versao do app, p/ auto-update)
 import updater  # noqa: E402   (auto-update via GitHub Releases — ADR-0003/0004)
 import db  # noqa: E402         (historico de ditados em SQLite)
@@ -535,10 +536,10 @@ def parse_args() -> argparse.Namespace:
         help="atalho global p/ ligar/desligar (default: ctrl+alt+d; config.json tem prioridade)",
     )
     p.add_argument("--model", default=None,
-                   help="modelo (sobrepoe o config; default config ou large-v3-turbo)")
+                   help=f"modelo (sobrepoe o config; default config ou {variant.MODEL})")
     p.add_argument("--language", default=None,
                    help="idioma (sobrepoe o config; 'auto' p/ detectar; default config ou pt)")
-    p.add_argument("--device", default="cuda", choices=["cuda", "cpu", "auto"])
+    p.add_argument("--device", default=variant.DEVICE, choices=["cuda", "cpu", "auto"])
     p.add_argument(
         "--compute-type",
         default=None,
@@ -641,7 +642,7 @@ def main() -> None:
         return
 
     # modelo/idioma: arg explicito sobrepoe; senao vem do config (janela de Configuracoes).
-    model_name = args.model or cfg.get("model") or "large-v3-turbo"
+    model_name = args.model or cfg.get("model") or variant.MODEL
     lang_raw = args.language or cfg.get("language") or "pt"
     language = None if str(lang_raw).lower() == "auto" else lang_raw
     compute_type = args.compute_type or (

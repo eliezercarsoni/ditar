@@ -49,6 +49,21 @@ Hospedagem segue no **GitHub Releases** (agora assets pequenos → upload e down
 - **−** Salto não-sequencial precisa de fallback (instalador inteiro) — caso raro.
 - **−** Sem assinatura/TUF (como no ADR-0003) até a R4; download via HTTPS do GitHub.
 
+## Emenda (31/12/2026): uma trilha por variante
+Com o instalador só-CPU (issue #15), cada variante tem a sua trilha e nunca lê a da outra:
+
+| | CUDA (completa) | CPU |
+|---|---|---|
+| Metadados | `update.json` | `update-cpu.json` |
+| Delta | `delta-<ver>.zip` | `delta-cpu-<ver>.zip` |
+| Manifesto | `manifest-<ver>.json` | `manifest-cpu-<ver>.json` |
+| Instalador | `Ditar-Setup-<ver>.exe` | `Ditar-Setup-CPU-<ver>.exe` |
+
+- `update.json` **tem de continuar sendo o da CUDA**: os clientes até a 1.3.10 só conhecem esse nome.
+- A variante fica embutida no `.exe` (`variant.py`), então trocar de instalador troca a trilha.
+- Uma release sem nenhum asset da CPU não é anunciada a quem usa a CPU.
+- Instalador, delta e manifesto de uma versão têm de sair do **mesmo bundle**.
+
 ## Rastreabilidade
 - Spec/tasks: [`_specs/R3-auto-update/`](../_specs/R3-auto-update/spec.md)
 - Código: `build/make_delta.py` (novo), `updater.py` (apply de delta), `version.py`.

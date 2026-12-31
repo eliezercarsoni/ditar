@@ -11,6 +11,8 @@ import json
 import os
 from pathlib import Path
 
+import variant
+
 CONFIG_DIR = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Ditar"
 CONFIG_PATH = CONFIG_DIR / "config.json"
 
@@ -19,7 +21,7 @@ DEFAULTS: dict = {
     "mode": "toggle",            # "toggle" | "hold" (hold chega na fatia 2)
     "hotkey": "ctrl+alt+d",      # ctrl+alt+space colidia com o atalho global do Claude Desktop
     "sound": True,               # som suave ao gravar/parar
-    "model": "large-v3-turbo",   # modelo faster-whisper (troca exige reiniciar o Ditar)
+    "model": variant.MODEL,      # modelo faster-whisper (troca exige reiniciar o Ditar)
     "language": "pt",            # "pt" | "en" | "auto" (auto = detectar; aplica ao vivo)
     "ui_language": "auto",       # idioma da interface: "auto" (= o do Windows) | "pt" | "en" (ver i18n.py)
     "live_text": True,           # mostra o texto no HUD durante a fala (so com GPU; aplica ao vivo)

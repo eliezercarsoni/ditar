@@ -2,6 +2,9 @@
 Auto-update por DELTA via GitHub Releases (ADR-0004). Baixa só os arquivos que mudaram
 (uns MB: os .exe que embutem o codigo Python), nao o bundle inteiro (~1 GB de CUDA estavel).
 
+Cada variante do build (variant.py) tem a sua trilha: a CUDA le `update.json` e a CPU le
+`update-cpu.json`, cada uma com o seu delta e o seu instalador.
+
 Cada release publica: `update.json` ({version, from_version, delta, delta_size}) + `delta-<ver>.zip`
 (arquivos alterados) + (opcional) o instalador completo p/ novos usuarios / fallback.
 
@@ -15,6 +18,8 @@ from __future__ import annotations
 import json
 import time
 import urllib.request
+
+import variant
 
 REPO = "eliezercarsoni/ditar"
 API_LATEST = f"https://api.github.com/repos/{REPO}/releases/latest"
@@ -42,7 +47,7 @@ def _get_json(url: str, timeout: float = 8.0):
 
 def check_for_update(current: str, timeout: float = 8.0) -> dict | None:
     """{version, from_version, delta_url, delta_size, installer_url, notes} se houver versão
-    > current; None se não houver / erro / offline."""
+    > current; None se não houver / erro / offline. Só olha os assets da variante instalada."""
     try:
         data = _get_json(API_LATEST, timeout)
     except Exception:
@@ -61,9 +66,9 @@ def check_for_update(current: str, timeout: float = 8.0) -> dict | None:
         "notes": data.get("body", "") or "",
     }
     # metadados de delta
-    if "update.json" in assets:
+    if variant.UPDATE_JSON in assets:
         try:
-            uj = _get_json(assets["update.json"]["browser_download_url"], timeout)
+            uj = _get_json(assets[variant.UPDATE_JSON]["browser_download_url"], timeout)
             info["from_version"] = uj.get("from_version")
             dname = uj.get("delta")
             if dname and dname in assets:
@@ -73,9 +78,11 @@ def check_for_update(current: str, timeout: float = 8.0) -> dict | None:
             pass
     # instalador completo (fallback / novos usuarios)
     for name, a in assets.items():
-        if name.lower().endswith(".exe"):
+        if variant.is_own_installer(name):
             info["installer_url"] = a["browser_download_url"]
             break
+    if variant.IS_CPU and not (info["delta_url"] or info["installer_url"]):
+        return None  # release so com a CUDA: avisar levaria a pessoa ao instalador errado
     return info
 
 
