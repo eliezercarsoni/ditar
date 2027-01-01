@@ -32,7 +32,7 @@ para **buscar** ditados antigos e **copiar de novo**.
   e pode **copiar** o texto de um item para o clipboard.
 
 ### AC-3: áudio opcional + poda por orçamento *(US-3.3)*
-→ entregue na R4: **feito** (1.4.0). Contrato em
+→ entregue na R4: **implementado, aguardando teste no Windows**. Contrato em
 [`../R4-audio-historico/spec.md`](../R4-audio-historico/spec.md).
 
 ## Casos de borda

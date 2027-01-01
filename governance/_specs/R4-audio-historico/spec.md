@@ -6,8 +6,8 @@ alwaysApply: true
 
 # Spec — R4 / Áudio opcional dos ditados, com poda (US-3.3)
 
-> **Fonte da verdade.** Status: **feito** (1.4.0), confirmado pelo usuário no Windows.
-> Tier: Pequeno. Origem: business case É3; completa o AC-3 da
+> **Fonte da verdade.** Status: **implementado, aguardando teste no Windows** (não confirmado pelo
+> usuário). Tier: Pequeno. Origem: business case É3; completa o AC-3 da
 > [spec do histórico](../R3-historico/spec.md).
 
 ## Resumo

@@ -28,7 +28,7 @@ Mic selecionável, som suave, HUD flutuante, modos toggle+hold, config ao vivo, 
 - ✅ **Fonte público sincronizado** (commit `d826909`): reescrita R1–R3 + governança commitadas/pushadas na `main`.
 - ✅ **Fallback de injeção** (US-5.1): clipboard → SendInput Unicode (UIA adiado).
 - ✅ **US-2.3 modelo/idioma**: dropdowns na Configuração (idioma ao vivo; modelo ao reiniciar).
-- ✅ **US-3.3 áudio opcional + poda** (1.4.0): desligado por padrão. Confirmado pelo usuário.
+- 🧪 **US-3.3 áudio opcional + poda**: implementado, aguardando teste no Windows. Desligado por padrão.
   Ver [`_specs/R4-audio-historico/`](_specs/R4-audio-historico/spec.md).
 - US-5.3 code signing (Azure Trusted Signing) · auto-mute música ao ditar.
 
