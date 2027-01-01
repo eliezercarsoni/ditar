@@ -94,9 +94,29 @@ jobs:
           & $iscc /Qp ${{ matrix.iscc }} build\installer.iss
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
-      # O proximo delta precisa do manifesto DESTE bundle, nao do de um build local.
-      - name: Manifest
-        run: python build\make_delta.py --variant ${{ matrix.variant }} ${{ steps.version.outputs.version }}
+      # Delta contra a ultima release publicada, a partir do instalador dela: assim o manifesto de
+      # um build local nao faz falta. Sem instalador anterior desta variante, sai so o manifesto.
+      - name: Manifest and delta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $new = '${{ steps.version.outputs.version }}'
+          $releases = gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=20" | ConvertFrom-Json
+          $prev = $releases | Where-Object { -not $_.draft -and -not $_.prerelease -and $_.tag_name -ne "v$new" } | Select-Object -First 1
+          $old = "$($prev.tag_name)".TrimStart('v')
+          $name = 'Ditar-Setup-${{ matrix.variant == 'cpu' && 'CPU-' || '' }}' + "$old.exe"
+          if ($prev.assets.name -notcontains $name) {
+            "sem $name na release anterior: sem delta"
+            python build\make_delta.py --variant ${{ matrix.variant }} $new
+            exit 0
+          }
+          $tmp = "$env:RUNNER_TEMP\anterior"
+          gh release download $prev.tag_name --repo $env:GITHUB_REPOSITORY --pattern $name --dir $tmp
+          $p = Start-Process "$tmp\$name" '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$tmp\app" -Wait -PassThru
+          if ($p.ExitCode) { Write-Error "instalador anterior saiu com $($p.ExitCode)" }
+          python build\make_delta.py --variant ${{ matrix.variant }} $new $old --from-dir "$tmp\app"
 
       - name: Sizes and checksum
         run: |
@@ -112,6 +132,7 @@ jobs:
           path: |
             build/installer-output/*.exe
             build/manifests/*.json
+            build/delta-output/*
           compression-level: 0
           if-no-files-found: error
           retention-days: 14
@@ -126,7 +147,7 @@ jobs:
           foreach ($f in $old) { New-Item $f -ItemType File -Force | Out-Null }
           Set-Content "$app\config.json" '{"model": "medium"}'
           $setup = (Get-Item build\installer-output\Ditar-Setup-CPU-*.exe).FullName
-          $p = Start-Process $setup '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          $p = Start-Process $setup '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$app" -Wait -PassThru
           if ($p.ExitCode) { Write-Error "instalador saiu com $($p.ExitCode)"; exit 1 }
           python build\nvidia_check.py $app
           if ($LASTEXITCODE) { exit 1 }

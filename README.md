@@ -38,8 +38,8 @@ you can pick a larger, more accurate (and slower) model in *Settings*.
 > **Windows SmartScreen warning.** The installer is **not code-signed yet**, so Windows shows
 > *"Windows protected your PC"*. To continue: **More info → Run anyway**. Free open-source
 > signing is on the way ([ADR-0007](governance/adr/0007-code-signing-signpath-foundation.md),
-> in Portuguese): the installer will be built on GitHub Actions
-> ([#12](https://github.com/eliezercarsoni/ditar/issues/12)) and signed by SignPath Foundation.
+> in Portuguese): since 1.4.0 the installers are built on GitHub Actions, which SignPath
+> Foundation requires before it can sign them.
 > If you'd rather not run the binary, run from source (see *Development*) — it takes three
 > commands.
 

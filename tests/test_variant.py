@@ -162,6 +162,30 @@ def test_make_delta_output_is_what_the_client_reads(
     assert zipfile.ZipFile(delta).namelist() == ["Ditar.exe"]
 
 
+def test_make_delta_from_installed_folder(monkeypatch, tmp_path: Path) -> None:
+    make_delta = load_build_script("make_delta")
+    for attr, folder in (("DIST", "dist"), ("MANI_DIR", "manifests"), ("OUT", "out")):
+        monkeypatch.setattr(make_delta, attr, str(tmp_path / folder))
+    new, old = tmp_path / "dist" / "Ditar", tmp_path / "anterior"
+    for folder, exe in ((new, "novo"), (old, "velho")):
+        (folder / "_internal").mkdir(parents=True)
+        (folder / "_internal" / "igual.dll").write_text("igual", encoding="utf-8")
+        (folder / "Ditar.exe").write_text(exe, encoding="utf-8")
+    (new / "_internal" / "nova.dll").write_text("nova", encoding="utf-8")
+    (old / "unins000.exe").write_text("so do instalador", encoding="utf-8")
+
+    monkeypatch.setattr(sys, "argv", ["make_delta.py", "1.4.0", "1.3.10", "--from-dir", str(old)])
+    make_delta.main()
+    names = zipfile.ZipFile(tmp_path / "out" / "delta-1.4.0.zip").namelist()
+    assert sorted(names) == ["Ditar.exe", "_internal/nova.dll"]
+    assert (old / "Ditar.exe").read_text(encoding="utf-8") == "novo"
+
+    (old / "_internal" / "igual.dll").write_text("outro", encoding="utf-8")
+    with pytest.raises(SystemExit, match="difere da versao nova"):
+        make_delta.apply_and_check(
+            str(tmp_path / "out" / "delta-1.4.0.zip"), str(old), make_delta.build_manifest(str(new)))
+
+
 @pytest.mark.parametrize(
     ("path", "expected"),
     [

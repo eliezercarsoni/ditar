@@ -33,9 +33,9 @@ ao vivo, que precisa da placa; dá para escolher um modelo maior, mais preciso e
 > **Aviso do Windows SmartScreen.** O instalador ainda **não é assinado digitalmente**, então
 > o Windows mostra *"O Windows protegeu o computador"*. Para seguir: **Mais informações →
 > Executar assim mesmo**. A assinatura gratuita para projetos open source está a caminho
-> ([ADR-0007](governance/adr/0007-code-signing-signpath-foundation.md)): o instalador passa a
-> ser gerado no GitHub Actions ([#12](https://github.com/eliezercarsoni/ditar/issues/12)) e
-> assinado pela SignPath Foundation. Se preferir não executar o binário, rode do código-fonte
+> ([ADR-0007](governance/adr/0007-code-signing-signpath-foundation.md)): desde a 1.4.0, os
+> instaladores são gerados no GitHub Actions, exigência da SignPath Foundation para assiná-los.
+> Se preferir não executar o binário, rode do código-fonte
 > (seção *Desenvolvimento*) — são três comandos.
 
 ## Ditado por voz
