@@ -12,7 +12,7 @@
 ; ficam em {app} e sao preservados.
 
 #define MyAppName "Ditar"
-#define MyAppVersion "1.3.10"
+#define MyAppVersion "1.4.0"
 #define MyAppPublisher "Eliezer Carsoni"
 #define MyAppExeName "Ditar.exe"
 #ifdef CPU
