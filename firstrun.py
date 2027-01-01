@@ -19,6 +19,8 @@ import os
 import threading
 from pathlib import Path
 
+from i18n import t as translate
+
 
 def cached_path(model_name: str) -> str | None:
     """Pasta local do modelo, sem tocar a rede; None se faltar no cache ou estiver incompleto.
@@ -95,12 +97,12 @@ def _splash_while(t: threading.Thread, model_name: str) -> None:
 
     frm = ttk.Frame(root, padding=20)
     frm.grid()
-    ttk.Label(frm, text="Preparando o Ditar", font=("Segoe UI", 12, "bold")).grid(
+    ttk.Label(frm, text=translate("firstrun.title"), font=("Segoe UI", 12, "bold")).grid(
         column=0, row=0, sticky="w"
     )
     ttk.Label(
         frm,
-        text=f"Baixando o modelo de voz ({model_name}).\nIsso acontece so na primeira vez.",
+        text=translate("firstrun.download", model=model_name),
         justify="left",
     ).grid(column=0, row=1, sticky="w", pady=(6, 12))
     bar = ttk.Progressbar(frm, mode="indeterminate", length=340)

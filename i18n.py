@@ -24,6 +24,8 @@ LANGUAGE_NAMES = {"pt": "Português", "en": "English"}
 
 STRINGS: dict[str, dict[str, str]] = {
     "pt": {
+        "firstrun.title": "Preparando o Ditar",
+        "firstrun.download": "Baixando o modelo de voz ({model}).\nIsso acontece só na primeira vez.",
         "settings.title": "Ditar — Configuracoes",
         "settings.mic": "Microfone de entrada",
         "settings.mic_default": "(padrao do Windows)",
@@ -50,6 +52,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "settings.saved": "Salvo. Aplica em ~2s; trocar o modelo so vale ao reiniciar o Ditar.",
     },
     "en": {
+        "firstrun.title": "Setting up Ditar",
+        "firstrun.download": "Downloading the speech model ({model}).\nThis only happens the first time.",
         "settings.title": "Ditar — Settings",
         "settings.mic": "Input microphone",
         "settings.mic_default": "(Windows default)",
