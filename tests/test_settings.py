@@ -101,4 +101,4 @@ def test_dica_do_modelo_mostra_o_padrao_da_variante(abrir, monkeypatch, cpu, pad
     textos = []
     abrir("pt", lambda root, widgets: textos.extend(
         str(w.cget("text")) for w in widgets if isinstance(w, ttk.Label)))
-    assert any(texto.startswith(padrao + "padrao") for texto in textos)
+    assert any(texto.startswith(padrao + "padrão") for texto in textos)
