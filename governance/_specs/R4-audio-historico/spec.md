@@ -6,8 +6,8 @@ alwaysApply: true
 
 # Spec — R4 / Áudio opcional dos ditados, com poda (US-3.3)
 
-> **Fonte da verdade.** Status: **implementado, aguardando teste no Windows** (não confirmado pelo
-> usuário). Tier: Pequeno. Origem: business case É3; completa o AC-3 da
+> **Fonte da verdade.** Status: **implementado e confirmado pelo usuário no Windows**, inclusive no
+> executável empacotado. Tier: Pequeno. Origem: business case É3; completa o AC-3 da
 > [spec do histórico](../R3-historico/spec.md).
 
 ## Resumo
@@ -71,7 +71,8 @@ espaço, e ela pode ouvi-lo na janela de Histórico.
 ## Validação
 - Automática (`tests/test_audio_store.py`): AC-1 a AC-5.
 - Linux, janelas reais em Xvfb: AC-6 e AC-7, com sinal sintético e banco no formato antigo.
-- **Pendente no Windows:** microfone, alto-falante, disco e bundle congelado reais.
+- Windows, pelo usuário: histórico antigo preservado, colagem na mesma velocidade, ouvir e parar o áudio,
+  poda com limite de 1 MB e executável empacotado.
 
 ## Rastreabilidade
 - Business case: [`../../business-case.md`](../../business-case.md) (É3, US-3.3)
